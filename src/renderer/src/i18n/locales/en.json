@@ -330,6 +330,12 @@
     },
     "agentMarkStack": {
       "summary": "{{agents}} · {{status}}"
+    },
+    "workspace": {
+      "claudeAccount": {
+        "submenu": "Claude account",
+        "inherit": "Follow the project"
+      }
     }
   },
   "app": {
@@ -2946,6 +2952,12 @@
       "worktrees": {
         "defaultsTitle": "Worktree defaults",
         "defaultsDesc": "Default branch, directory, and visibility for new worktrees."
+      },
+      "claudeAccount": {
+        "title": "Claude account",
+        "description": "New Claude chats in this project start on this account and keep it. A workspace can pick its own.",
+        "inherit": "Follow the selected account",
+        "saveFailed": "Could not save the account"
       }
     },
     "projectGroup": {
@@ -24435,6 +24447,11 @@
       },
       "steer": {
         "unread": "Steer · waiting to be read"
+      },
+      "claudeAccount": {
+        "chipLabel": "This chat uses {{account}}. Change",
+        "menuTitle": "This chat uses",
+        "menuHint": "Only this chat changes. Its next message starts on the new account."
       }
     },
     "tab": {
@@ -27290,7 +27307,11 @@
         "about": "About Claude usage polling"
       },
       "organizationSuffix": "Organization ···{{suffix}}",
-      "personalOrganization": "Personal"
+      "personalOrganization": "Personal",
+      "keepChatAccount": {
+        "title": "Chats keep their account",
+        "description": "A new Claude chat stays on the account it started on, even when you select another one later. A workspace or project can pick its own account."
+      }
     },
     "codex": {
       "signInAgain": "Sign in again",

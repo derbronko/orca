@@ -17,6 +17,8 @@ import type { WorktreeContextMenuModel } from './use-worktree-context-menu-model
 import { WorktreeStatusMenuItems } from '../../workspace-status/presentation/WorktreeStatusMenuItems'
 import { WorktreeWslHostStartMenuItem } from '../../workspace-card/host/WorktreeWslHostStartMenuItem'
 import { WorktreeContextMenuOverlays } from './WorktreeContextMenuOverlays'
+import { isWslUncPath } from '../../../../../../shared/file-access/wsl-paths'
+import { WorktreeClaudeAccountSubMenu } from './WorktreeClaudeAccountSubMenu'
 import { WorktreeNotificationMuteMenuItem } from './WorktreeNotificationMuteMenuItem'
 import { WslMoveFolderWorkspaceMenuItem } from '@/components/wsl-move/WslMoveProjectMenuItem'
 import { WorktreeContextMenuDeleteItems } from './WorktreeContextMenuDeleteItems'
@@ -204,6 +206,10 @@ export function WorktreeContextMenuPopup({
               <WorktreeCopySubMenu model={model} />
               <WorktreeLineageSubMenu model={model} />
               <WorktreeProjectGroupSubMenu model={model} />
+              {/* Account ids are this computer's own, so a remote or WSL project has none to pick. */}
+              {!repo?.connectionId && !isWslUncPath(worktree.path) ? (
+                <WorktreeClaudeAccountSubMenu workspaceId={worktree.id} disabled={isDeleting} />
+              ) : null}
               {folderWorkspaceId ? (
                 <WslMoveFolderWorkspaceMenuItem folderWorkspaceId={folderWorkspaceId} />
               ) : null}

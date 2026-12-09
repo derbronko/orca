@@ -44,6 +44,7 @@ import { ManagedDataAccountsSection } from './providers/ManagedDataAccountsSecti
 import { renderAccountsRemovalDialogs } from './accounts-pane-removal-dialogs'
 import { useAccountsPaneOrder } from './accounts-pane-order'
 import { useAccountsPaneRoster } from './use-accounts-pane-roster'
+import { ClaudeChatsKeepAccountSetting } from './claude-assignment/ClaudeChatsKeepAccountSetting'
 import { useAccountsPaneUsageActions } from './use-accounts-pane-usage-actions'
 import { useAccountsPaneCodexStatus } from './use-accounts-pane-codex-status'
 import { CodexResetConfirmation } from '../../status-bar/accounts/CodexResetCredits'
@@ -316,6 +317,9 @@ export function AccountsPane({
         label={automaticSwitchLabel}
         switching={automaticSwitching}
       />
+    ) : null,
+    claudeSectionShown && !isRemoteAccountScope && !wslHostDistro ? (
+      <ClaudeChatsKeepAccountSetting key={`keep-account:${accountOwnerKey}`} />
     ) : null,
     wslSupportedPlatform &&
     !isRemoteAccountScope &&

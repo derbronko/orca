@@ -81,6 +81,18 @@ export const RemoveAccountParams = lazyZodSchema(() =>
   })
 )
 
+export const ClaudeChatAccountParams = lazyZodSchema(() =>
+  z.object({ sessionId: z.string().min(1, 'Missing sessionId').max(512) })
+)
+
+// Null pins the chat to System default.
+export const SetClaudeChatAccountParams = lazyZodSchema(() =>
+  z.object({
+    sessionId: z.string().min(1, 'Missing sessionId').max(512),
+    accountId: z.string().min(1).max(512).nullable()
+  })
+)
+
 // Blank clears the name; the service enforces the length limit with a readable error.
 export const RenameAccountParams = lazyZodSchema(() =>
   z.object({

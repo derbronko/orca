@@ -93,6 +93,7 @@ import {
   AddCodexFromHomeParams,
   AddDataAccountParams,
   BeginClaudeSignInParams,
+  ClaudeChatAccountParams,
   ConsumeCodexResetCreditParams,
   FinishClaudeSignInParams,
   HostAccountSignInCodeParams,
@@ -107,6 +108,7 @@ import {
   SelectClaudeAccountParams,
   SelectCodexAccountForTargetParams,
   SelectDataAccountParams,
+  SetClaudeChatAccountParams,
   UseClaudeResetGrantParams
 } from './accounts/accounts-params'
 import { PrepareCodexForWslPaneParams } from './accounts/agent-hooks-params'
@@ -1250,6 +1252,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'accounts.antigravitySelect': AntigravityAccountSelectParams,
   'accounts.beginClaudeSignIn': BeginClaudeSignInParams,
   'accounts.cancelClaudeSignIn': FinishClaudeSignInParams,
+  'accounts.claudeChatAccount': ClaudeChatAccountParams,
   'accounts.consumeCodexResetCredit': ConsumeCodexResetCreditParams,
   'accounts.deepseekClearApiKey': null,
   'accounts.deepseekCredentialsStatus': null,
@@ -1275,6 +1278,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'accounts.selectCodex': SelectAccountParams,
   'accounts.selectCodexForTarget': SelectCodexAccountForTargetParams,
   'accounts.selectData': SelectDataAccountParams,
+  'accounts.setClaudeChatAccount': SetClaudeChatAccountParams,
   'accounts.setHostLaunchEnv': HostAccountLaunchEnvParams,
   'accounts.subscribe': null,
   'accounts.unsubscribe': AccountsUnsubscribeParams,

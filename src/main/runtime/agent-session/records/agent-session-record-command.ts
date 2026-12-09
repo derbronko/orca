@@ -3,6 +3,10 @@ import type {
   AgentSessionRecord
 } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { AgentSessionOptionsReplacement } from '../../../../shared/agent-session/options/protocol/agent-session-options-replacement'
+import {
+  pinAgentSessionRecordAccount,
+  type AgentSessionAccountPinChange
+} from './agent-session-record-account-pin'
 import { withAcquiredAgentSessionAccount } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-acquired-account'
 import {
   cancelAgentSessionUsageLimitContinue,
@@ -103,6 +107,7 @@ export type AgentSessionRecordCommand =
       kind: 'release-surface'
       args: WithoutRecord<typeof releaseAgentSessionOwnerAfterSurfaceClose>
     }
+  | ({ kind: 'account-pin' } & AgentSessionAccountPinChange)
   | { kind: 'cancel-continue'; cut: UsageLimitContinueIdentity }
   | { kind: 'clear-cancel-continue'; cut: UsageLimitContinueIdentity }
   | { kind: 'skip-async-questions'; itemId: string }
@@ -223,6 +228,9 @@ export function applyAgentSessionRecordCommand(
       break
     case 'release-surface':
       next = releaseAgentSessionOwnerAfterSurfaceClose({ ...command.args, record })
+      break
+    case 'account-pin':
+      next = pinAgentSessionRecordAccount(record, command)
       break
     case 'cancel-continue':
       next = cancelAgentSessionUsageLimitContinue(record, command.cut)

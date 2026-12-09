@@ -285,6 +285,12 @@
       "detailsRow": "Detailzeile",
       "workspaceUnread": "Ungelesenes in diesem Arbeitsbereich",
       "unreadTab": "Ungelesener Tab"
+    },
+    "workspace": {
+      "claudeAccount": {
+        "submenu": "Claude-Konto",
+        "inherit": "Dem Projekt folgen"
+      }
     }
   },
   "app": {
@@ -2393,6 +2399,14 @@
         "remoteHostUnsupported": "Aktualisiere Orca auf diesem Host oder setze <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv>, um die Gitea-Server-URL zu konfigurieren.",
         "loadFailed": "Die gespeicherte Gitea-Server-URL für diesen Host konnte nicht geladen werden.",
         "retryLoad": "Erneut versuchen"
+      }
+    },
+    "project": {
+      "claudeAccount": {
+        "title": "Claude-Konto",
+        "description": "Neue Claude-Chats in diesem Projekt starten auf diesem Konto und behalten es. Ein Workspace kann ein eigenes wählen.",
+        "inherit": "Dem gewählten Konto folgen",
+        "saveFailed": "Das Konto konnte nicht gespeichert werden"
       }
     }
   },
@@ -23358,6 +23372,11 @@
       },
       "harnessSwitch": {
         "pendingNextTurn": "Wechsel zu {{agent}} für deine nächste Nachricht"
+      },
+      "claudeAccount": {
+        "chipLabel": "Dieser Chat nutzt {{account}}. Ändern",
+        "menuTitle": "Dieser Chat nutzt",
+        "menuHint": "Nur dieser Chat wechselt. Die nächste Nachricht startet auf dem neuen Konto."
       }
     },
     "tab": {
@@ -26023,7 +26042,11 @@
         "about": "Über die Claude-Nutzungsabfrage"
       },
       "organizationSuffix": "Organisation ···{{suffix}}",
-      "personalOrganization": "Persönlich"
+      "personalOrganization": "Persönlich",
+      "keepChatAccount": {
+        "title": "Chats behalten ihr Konto",
+        "description": "Ein neuer Claude-Chat bleibt auf dem Konto, mit dem er gestartet ist, auch wenn du später ein anderes wählst. Ein Workspace oder Projekt kann ein eigenes Konto festlegen."
+      }
     },
     "codex": {
       "usageSignInLabel": "Abgemeldet",

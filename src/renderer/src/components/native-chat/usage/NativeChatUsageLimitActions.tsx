@@ -14,6 +14,7 @@ import { structuredChatDisplayName } from '../../../../../shared/agent-session/v
 import { AgentSessionContinuationDialog } from '@/components/agent-session-continuation/AgentSessionContinuationDialog'
 import { buildAgentSessionContinuationPrompt } from '../../../../../shared/agent-session/conversation-context/agent-session-continuation'
 import type { AgentSessionContinuationRequest } from '../../../../../shared/agent-session/conversation-context/agent-session-continuation'
+import { NativeChatClaudeAccountContext } from '../claude-account/native-chat-claude-account'
 import { ClaudeSwitcherMenu } from '@/components/status-bar/accounts/ClaudeSwitcherMenu'
 import { AntigravityChatSwitcherMenu } from '@/components/status-bar/accounts/AntigravityChatSwitcherMenu'
 import { ProviderAccountChatButton } from '@/components/status-bar/accounts/ProviderAccountChatButton'
@@ -332,7 +333,11 @@ export function NativeChatUsageLimitActionsProvider({
             scopeKey={scopeKey}
             focusController={focusController}
           >
-            {children}
+            <NativeChatClaudeAccountContext
+              value={{ sessionId: pane.sessionId, target: pane.target }}
+            >
+              {children}
+            </NativeChatClaudeAccountContext>
           </NativeChatUsageLimitDock>
         </NativeChatDock>
       </NativeChatOrcaStopContext.Provider>

@@ -100,10 +100,15 @@ export function activeManagedSignInAccountId(
     agent: string
     account: AgentSessionAccountKind | undefined
     target: RuntimeClientTarget
-  }
+  },
+  /** The account this chat keeps, when it keeps one: sign-in is for that account, whatever is selected. */
+  kept?: { accountId: string | null } | null
 ): string | null {
   if (!settings || input.target.kind !== 'local') {
     return null
+  }
+  if (input.agent === 'claude' && kept) {
+    return kept.accountId
   }
   if (input.agent === 'claude' && input.account !== 'system') {
     return (

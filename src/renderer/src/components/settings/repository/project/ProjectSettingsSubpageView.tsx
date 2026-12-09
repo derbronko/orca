@@ -6,6 +6,8 @@ import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import type { SourceControlAiSettingsPatch } from '../../../../../../shared/source-control/ai/settings/source-control-ai-settings-types'
+import { isWslUncPath } from '../../../../../../shared/file-access/wsl-paths'
+import { ClaudeAccountAssignmentSelect } from '../../accounts/claude-assignment/ClaudeAccountAssignmentSelect'
 import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../../ui/button'
@@ -228,6 +230,9 @@ export function ProjectSettingsSubpageView(
             updateRepo={updateSelectedRepo}
             forceVisible
           />
+          {!isFolder && !repo.connectionId && !isWslUncPath(repo.path) ? (
+            <ClaudeAccountAssignmentSelect projectId={repo.id} forceVisible />
+          ) : null}
         </SettingsGroup>
       )
       break
