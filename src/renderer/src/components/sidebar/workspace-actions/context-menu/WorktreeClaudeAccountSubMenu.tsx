@@ -10,6 +10,7 @@ import {
   DropdownMenuSubTrigger
 } from '@/components/ui/dropdown-menu'
 import { claudeAccountChoices } from '@/components/settings/accounts/claude-assignment/claude-account-choices'
+import { useClaudeSystemDefaultEmail } from '@/components/settings/accounts/claude-assignment/use-claude-system-default-email'
 import {
   CLAUDE_INHERIT,
   useClaudeAccountAssignment
@@ -26,6 +27,7 @@ export function WorktreeClaudeAccountSubMenu({
   const t = useTranslate()
   const settings = useAppStore((state) => state.settings)
   const { value, assign } = useClaudeAccountAssignment({ kind: 'workspace', id: workspaceId })
+  const systemDefaultEmail = useClaudeSystemDefaultEmail()
   if (!settings || settings.claudeManagedAccounts.length === 0) {
     return null
   }
@@ -41,7 +43,7 @@ export function WorktreeClaudeAccountSubMenu({
             {t('sidebar.workspace.claudeAccount.inherit', 'Follow the project')}
           </DropdownMenuRadioItem>
           <DropdownMenuSeparator />
-          {claudeAccountChoices(settings, t).map((choice) => (
+          {claudeAccountChoices(settings, t, systemDefaultEmail).map((choice) => (
             <DropdownMenuRadioItem key={choice.value} value={choice.value}>
               {choice.label}
             </DropdownMenuRadioItem>

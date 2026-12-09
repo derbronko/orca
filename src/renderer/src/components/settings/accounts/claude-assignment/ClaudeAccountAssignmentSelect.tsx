@@ -11,6 +11,7 @@ import {
 } from '../../../ui/select'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { claudeAccountChoices } from './claude-account-choices'
+import { useClaudeSystemDefaultEmail } from './use-claude-system-default-email'
 import { CLAUDE_INHERIT, useClaudeAccountAssignment } from './use-claude-account-assignment'
 
 /** Which Claude account new chats in this project start on. Existing chats keep theirs. */
@@ -26,6 +27,7 @@ export function ClaudeAccountAssignmentSelect({
   const settings = useAppStore((state) => state.settings)
   const { value, assign } = useClaudeAccountAssignment({ kind: 'project', id: projectId })
   const [failed, setFailed] = useState(false)
+  const systemDefaultEmail = useClaudeSystemDefaultEmail()
   if (!settings || settings.claudeManagedAccounts.length === 0) {
     return null
   }
@@ -63,7 +65,7 @@ export function ClaudeAccountAssignmentSelect({
             {t('settings.project.claudeAccount.inherit', 'Follow the selected account')}
           </SelectItem>
           <SelectSeparator />
-          {claudeAccountChoices(settings, t).map((choice) => (
+          {claudeAccountChoices(settings, t, systemDefaultEmail).map((choice) => (
             <SelectItem key={choice.value} value={choice.value}>
               {choice.label}
             </SelectItem>

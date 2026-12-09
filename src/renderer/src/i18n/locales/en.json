@@ -2956,7 +2956,7 @@
       "claudeAccount": {
         "title": "Claude account",
         "description": "New Claude chats in this project start on this account and keep it. A workspace can pick its own.",
-        "inherit": "Follow the selected account",
+        "inherit": "Orca default (follow the active account)",
         "saveFailed": "Could not save the account"
       }
     },
@@ -24453,8 +24453,8 @@
         "menuTitle": "This chat uses",
         "menuHint": "Only this chat changes. Its next message starts on the new account.",
         "removed": "Removed account",
-        "follow": "Global account ({{account}})",
-        "chipFollowing": "This chat follows the global account ({{account}}). Change"
+        "follow": "Orca default: {{account}}",
+        "chipFollowing": "This chat follows the Orca default ({{account}}). Change"
       }
     },
     "tab": {

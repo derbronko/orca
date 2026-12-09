@@ -6,10 +6,19 @@ import type { Translate } from '@/i18n/use-translate'
  *  The System default value is `__system_default__`; every other value is an account id. */
 export function claudeAccountChoices(
   settings: Pick<GlobalSettings, 'claudeManagedAccounts' | 'managedAccountDisplayNames'> | null,
-  t: Translate
+  t: Translate,
+  /** The login System default is signed in with, as in Settings → Accounts. */
+  systemDefaultEmail: string | null = null
 ): { value: string; label: string }[] {
   return [
-    { value: '__system_default__', label: t('accounts.claude.systemDefault', 'System default') },
+    {
+      value: '__system_default__',
+      label: systemDefaultEmail
+        ? t('accounts.claude.systemDefaultNamed', 'System default: {{value0}}', {
+            value0: systemDefaultEmail
+          })
+        : t('accounts.claude.systemDefault', 'System default')
+    },
     ...(settings?.claudeManagedAccounts ?? [])
       .filter((account) => account.managedAuthRuntime !== 'wsl')
       .map((account) => {

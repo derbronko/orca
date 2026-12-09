@@ -14,6 +14,7 @@ import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
 import { errorMessage } from '../../../../../shared/errors/error-message'
 import { claudeAccountChoices } from '@/components/settings/accounts/claude-assignment/claude-account-choices'
+import { useClaudeSystemDefaultEmail } from '@/components/settings/accounts/claude-assignment/use-claude-system-default-email'
 import { useNativeChatClaudeAccount } from './native-chat-claude-account'
 
 const SYSTEM_DEFAULT = '__system_default__'
@@ -29,17 +30,19 @@ export function NativeChatClaudeAccountChip({
   const t = useTranslate()
   const { account, following, change, follow } = useNativeChatClaudeAccount(agent)
   const settings = useAppStore((state) => state.settings)
+  const systemDefaultEmail = useClaudeSystemDefaultEmail()
   if (!account && !following) {
     return null
   }
-  const choices = claudeAccountChoices(settings, t)
+  const choices = claudeAccountChoices(settings, t, systemDefaultEmail)
   const value = account ? (account.accountId ?? SYSTEM_DEFAULT) : FOLLOW_SELECTION
   const globalValue = settings?.activeClaudeManagedAccountId ?? SYSTEM_DEFAULT
   // A removed account is not in the list: say so instead of showing another one.
   const labelOf = (id: string): string =>
     choices.find((choice) => choice.value === id)?.label ??
     t('components.native-chat.claudeAccount.removed', 'Removed account')
-  const globalLabel = labelOf(globalValue)
+  const globalLabel =
+    globalValue === SYSTEM_DEFAULT && systemDefaultEmail ? systemDefaultEmail : labelOf(globalValue)
   const shown = account ? labelOf(value) : globalLabel
   const pick = (next: string): Promise<void> =>
     next === FOLLOW_SELECTION ? follow() : change(next === SYSTEM_DEFAULT ? null : next)
@@ -50,7 +53,7 @@ export function NativeChatClaudeAccountChip({
       })
     : t(
         'components.native-chat.claudeAccount.chipFollowing',
-        'This chat follows the global account ({{account}}). Change',
+        'This chat follows the Orca default ({{account}}). Change',
         { account: shown }
       )
   return (
@@ -79,7 +82,7 @@ export function NativeChatClaudeAccountChip({
           }
         >
           <DropdownMenuRadioItem value={FOLLOW_SELECTION}>
-            {t('components.native-chat.claudeAccount.follow', 'Global account ({{account}})', {
+            {t('components.native-chat.claudeAccount.follow', 'Orca default: {{account}}', {
               account: globalLabel
             })}
           </DropdownMenuRadioItem>
