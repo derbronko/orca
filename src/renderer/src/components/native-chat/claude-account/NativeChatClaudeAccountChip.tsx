@@ -1,4 +1,4 @@
-import { ChevronDown, KeyRound } from 'lucide-react'
+import { KeyRound } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
@@ -20,7 +20,7 @@ const SYSTEM_DEFAULT = '__system_default__'
 const FOLLOW_SELECTION = '__follow_selection__'
 
 /** Which account this chat keeps, and a way to move this chat alone. A chat that keeps no account
- *  shows the status bar's selection it follows; picking an account makes it keep that one. */
+ *  follows the global account; picking one here makes it keep that one. */
 export function NativeChatClaudeAccountChip({
   agent
 }: {
@@ -34,13 +34,25 @@ export function NativeChatClaudeAccountChip({
   }
   const choices = claudeAccountChoices(settings, t)
   const value = account ? (account.accountId ?? SYSTEM_DEFAULT) : FOLLOW_SELECTION
-  const shownValue = account ? value : (settings?.activeClaudeManagedAccountId ?? SYSTEM_DEFAULT)
+  const globalValue = settings?.activeClaudeManagedAccountId ?? SYSTEM_DEFAULT
   // A removed account is not in the list: say so instead of showing another one.
-  const shown =
-    choices.find((choice) => choice.value === shownValue)?.label ??
+  const labelOf = (id: string): string =>
+    choices.find((choice) => choice.value === id)?.label ??
     t('components.native-chat.claudeAccount.removed', 'Removed account')
+  const globalLabel = labelOf(globalValue)
+  const shown = account ? labelOf(value) : globalLabel
   const pick = (next: string): Promise<void> =>
     next === FOLLOW_SELECTION ? follow() : change(next === SYSTEM_DEFAULT ? null : next)
+  // Icon only: neutral while the chat follows the global account, coloured once it keeps its own.
+  const label = account
+    ? t('components.native-chat.claudeAccount.chipLabel', 'This chat uses {{account}}. Change', {
+        account: shown
+      })
+    : t(
+        'components.native-chat.claudeAccount.chipFollowing',
+        'This chat follows the global account ({{account}}). Change',
+        { account: shown }
+      )
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -49,22 +61,11 @@ export function NativeChatClaudeAccountChip({
           variant="ghost"
           size="xs"
           data-claude-chat-account=""
-          className="h-5.5 min-w-0 max-w-44 shrink justify-start"
-          aria-label={t(
-            'components.native-chat.claudeAccount.chipLabel',
-            'This chat uses {{account}}. Change',
-            { account: shown }
-          )}
+          className="h-5.5 shrink-0"
+          aria-label={label}
+          title={label}
         >
-          <KeyRound className="size-3" aria-hidden />
-          <span className="min-w-0 truncate text-2xs">
-            {account
-              ? shown
-              : t('components.native-chat.claudeAccount.following', 'Selection: {{account}}', {
-                  account: shown
-                })}
-          </span>
-          <ChevronDown className="size-3 shrink-0" aria-hidden />
+          <KeyRound className={account ? 'size-3 text-primary' : 'size-3'} aria-hidden />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="top" className="w-72">
@@ -78,7 +79,9 @@ export function NativeChatClaudeAccountChip({
           }
         >
           <DropdownMenuRadioItem value={FOLLOW_SELECTION}>
-            {t('components.native-chat.claudeAccount.follow', 'Follow the selected account')}
+            {t('components.native-chat.claudeAccount.follow', 'Global account ({{account}})', {
+              account: globalLabel
+            })}
           </DropdownMenuRadioItem>
           <DropdownMenuSeparator />
           {choices.map((choice) => (

@@ -24453,8 +24453,8 @@
         "menuTitle": "This chat uses",
         "menuHint": "Only this chat changes. Its next message starts on the new account.",
         "removed": "Removed account",
-        "following": "Selection: {{account}}",
-        "follow": "Follow the selected account"
+        "follow": "Global account ({{account}})",
+        "chipFollowing": "This chat follows the global account ({{account}}). Change"
       }
     },
     "tab": {
