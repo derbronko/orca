@@ -94,7 +94,14 @@ export async function withClaudeLaunchAccountPin(
 ): Promise<Record<string, string>> {
   if (router && pin) {
     const { home, accountId } = claudePinnedHome(router, pin)
-    const { CLAUDE_CONFIG_DIR: _selected, ...rest } = env
+    // The same keys the launch drops: a wrapper command that reads the pointer would otherwise
+    // probe as the selected account.
+    const {
+      CLAUDE_CONFIG_DIR: _selected,
+      [CLAUDE_PROFILE_POINTER_ENV]: _pointer,
+      [CLAUDE_INJECTED_CONFIG_DIR_ENV]: _injected,
+      ...rest
+    } = env
     return { ...rest, ...(accountId ? { CLAUDE_CONFIG_DIR: home } : ownConfigDirEnv(router)) }
   }
   const home = router

@@ -318,6 +318,11 @@ export function NativeChatUsageLimitActionsProvider({
     }),
     [intentKey, view]
   )
+  // A fresh object per render would re-run the chip's account lookup on every message.
+  const accountChat = useMemo(
+    () => ({ sessionId: pane.sessionId, target: pane.target }),
+    [pane.sessionId, pane.target]
+  )
   return (
     <UsageLimitActionsContext.Provider value={actions}>
       <NativeChatOrcaStopContext.Provider value={stopView}>
@@ -333,9 +338,7 @@ export function NativeChatUsageLimitActionsProvider({
             scopeKey={scopeKey}
             focusController={focusController}
           >
-            <NativeChatClaudeAccountContext
-              value={{ sessionId: pane.sessionId, target: pane.target }}
-            >
+            <NativeChatClaudeAccountContext value={accountChat}>
               {children}
             </NativeChatClaudeAccountContext>
           </NativeChatUsageLimitDock>

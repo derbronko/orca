@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { ClaudeProfileRouter } from '../../../claude-accounts/profiles/routing/claude-profile-router'
 import { claudePinnedHome } from '../../../claude-accounts/profiles/routing/claude-pinned-account-home'
-import { prepareClaudeLaunchAccount } from './claude-launch-account'
+import { prepareClaudeLaunchAccount, withClaudeLaunchAccountPin } from './claude-launch-account'
 
 describe('a pinned Claude launch', () => {
   let root = ''
@@ -94,6 +94,26 @@ describe('a pinned Claude launch', () => {
 
     expect(recipe).toMatchObject({ route: 'system', home: join(root, 'home', '.claude') })
     expect(env).toEqual({})
+  })
+
+  it('keeps the selection out of the flag check of a pinned chat too', async () => {
+    const selected = router.accountHome('selected')
+    const env: Record<string, string> = {
+      CLAUDE_CONFIG_DIR: selected,
+      ORCA_CLAUDE_INJECTED_CONFIG_DIR: selected,
+      ORCA_CLAUDE_PROFILE_POINTER: router.pointerPath
+    }
+
+    for (const accountId of ['pinned', null]) {
+      const probe = await withClaudeLaunchAccountPin(router, env, '/ignored', false, {
+        version: 1,
+        accountId
+      })
+
+      expect(probe.ORCA_CLAUDE_INJECTED_CONFIG_DIR).toBeUndefined()
+      expect(probe.ORCA_CLAUDE_PROFILE_POINTER).toBeUndefined()
+      expect(probe.CLAUDE_CONFIG_DIR).not.toBe(selected)
+    }
   })
 
   it('refuses a removed account', async () => {
