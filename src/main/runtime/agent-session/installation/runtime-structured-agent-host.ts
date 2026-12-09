@@ -235,6 +235,9 @@ export abstract class RuntimeStructuredAgentHost extends OrcaRuntimeWithStartTui
   abstract resolveStructuredAgentAccountHome(
     ...args: Parameters<CreateSupport['resolveStructuredAgentAccountHome']>
   ): ReturnType<CreateSupport['resolveStructuredAgentAccountHome']>
+  abstract resolveStructuredAgentSwitchHome(
+    ...args: Parameters<CreateSupport['resolveStructuredAgentSwitchHome']>
+  ): ReturnType<CreateSupport['resolveStructuredAgentSwitchHome']>
   abstract resolveStructuredAgentLaunchAccountHome(
     ...args: Parameters<CreateSupport['resolveStructuredAgentLaunchAccountHome']>
   ): ReturnType<CreateSupport['resolveStructuredAgentLaunchAccountHome']>
