@@ -187,7 +187,7 @@ export class ClaudeProfileRouter {
     this.writePointer()
     const profile = this.routedProfile()
     if (profile) {
-      await prepareClaudeProfileForLaunch(profile, (v) => this.setUp(v), this.args.refreshWaitMs)
+      await this.prepareAccountForLaunch(profile.accountId)
     }
     return this.preparation()
   }
