@@ -1,3 +1,4 @@
+import { claudeAccountPin } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-pin'
 import { isDeepStrictEqual } from 'node:util'
 import type { StructuredAgentSessionMutationContext } from '../operations/structured-agent-session-mutation-context'
 import type { StructuredAgentSessionClientDelivery } from '../publication/subscribers/structured-agent-session-client-delivery'
@@ -105,6 +106,8 @@ function beginAccountSwitch(
           turnEndedAt === undefined ||
           cut.fence === undefined ||
           !record ||
+          // A pinned chat stays on its account, so its limit never moves the host's.
+          claudeAccountPin(record) ||
           record.location.executionHostId !== store.hostId ||
           record.location.wslDistro !== null
         ) {

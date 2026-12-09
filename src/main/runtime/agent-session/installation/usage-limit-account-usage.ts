@@ -7,6 +7,8 @@ import { parseWslUncPath } from '../../../../shared/file-access/wsl-paths'
 import { subscriptionSpentUntil } from '../../../../shared/agent-accounts/next-account-in-order'
 import { getObservedAccountUsage } from '../../../../shared/agent-usage/rate-limits/account-usage-observations'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
+import { readingIdentity } from './usage-limit-reading-identity'
+import { claudeAccountPin } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-pin'
 import { readPausedAccountIds } from '../../../../shared/settings/paused-accounts'
 import { automaticAccountSwitchAfter } from '../../../../shared/settings/host-owned-settings'
 import {
@@ -28,27 +30,6 @@ import type { StructuredAgentSessionHostDeps } from '../../../native-chat/agent-
 type AccountUsageReader = NonNullable<
   NonNullable<StructuredAgentSessionHostDeps['usageLimitAutoContinue']>['accountUsage']
 >
-
-/** Orca's managed account behind a reading; a different login in the same home changes it. Null
- *  for System Default, where nothing on main names the login a reading saw. */
-function readingIdentity(
-  provider: 'claude' | 'codex',
-  reading: { home: string; provenance: string },
-  settings: Partial<Pick<GlobalSettings, 'claudeManagedAccounts' | 'codexManagedAccounts'>>
-): string | null {
-  if (provider === 'claude') {
-    const id = /^profile:([^:]+)$/.exec(reading.provenance)?.[1]
-    const account = (settings.claudeManagedAccounts ?? []).find((candidate) => candidate.id === id)
-    return account ? JSON.stringify([account.id, account.email, account.organizationUuid]) : null
-  }
-  const home = normalizeRuntimePathForComparison(reading.home)
-  const account = (settings.codexManagedAccounts ?? []).find(
-    (candidate) =>
-      (candidate.managedHomeRuntime ?? 'host') === 'host' &&
-      normalizeRuntimePathForComparison(candidate.managedHomePath) === home
-  )
-  return account ? JSON.stringify([account.id, account.email, account.providerAccountId]) : null
-}
 
 /** One comparable spelling per folder: `~`, dot segments and symlinks (`/var` → `/private/var`)
  *  name the same home. Comparison only; credential reads keep the raw spelling. Read afresh on
@@ -293,13 +274,14 @@ export function usageLimitAutoContinueSwitchDeps(
       }
     },
     earliestSwitchResetAt: (
-      record: { provider: string; options?: { model?: string } },
+      record: { provider: string; options?: { model?: string }; accountPin?: unknown },
       now: number,
       at?: number
     ) => {
       const [s, p] = [settings(), record.provider]
       if (
         s.automaticAccountSwitching !== true ||
+        claudeAccountPin(record) ||
         (p !== 'claude' && p !== 'codex' && p !== 'antigravity') ||
         (at !== undefined && at <= automaticAccountSwitchAfter(s, p))
       ) {

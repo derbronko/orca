@@ -1,3 +1,4 @@
+import { claudeAccountPin } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-pin'
 import type { OrderedAccountProvider } from '../../../shared/agent-accounts/provider-account-order'
 import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
 import {
@@ -110,7 +111,9 @@ export function onwardAdapterMethods(
         authAt: (rawId ? AGY_HOST_SELECTION.updatedAt(rawId) : undefined) ?? 0
       }
     }
-    const id = hostSelectionId(provider, s)
+    const pin = claudeAccountPin(record)
+    // A pinned chat's sign-in state is its own account's, whatever is selected.
+    const id = pin ? (pin.accountId ?? undefined) : hostSelectionId(provider, s)
     const accounts = provider === 'claude' ? s.claudeManagedAccounts : s.codexManagedAccounts
     return {
       id,
