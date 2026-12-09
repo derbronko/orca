@@ -4,6 +4,7 @@ import {
 } from '../../../../../shared/rpc-contract/accounts/accounts-params'
 import {
   claudeChatAccount,
+  followClaudeAccountSelection,
   setClaudeChatAccount
 } from '../../../agent-session/environment/claude-chat-account-change'
 import { defineMethod } from '../../core'
@@ -27,6 +28,17 @@ export const CLAUDE_CHAT_ACCOUNT_METHODS = [
     handler: async (params, { runtime }) => {
       const store = await runtime.openAgentSessionRecordStore()
       await setClaudeChatAccount(store, params.sessionId, params.accountId)
+      return { account: claudeChatAccount(store, params.sessionId) }
+    }
+  }),
+  defineMethod({
+    name: 'accounts.followClaudeAccountSelection',
+    permission: 'accounts-admin',
+    share: 'not-shared',
+    params: ClaudeChatAccountParams,
+    handler: async (params, { runtime }) => {
+      const store = await runtime.openAgentSessionRecordStore()
+      await followClaudeAccountSelection(store, params.sessionId)
       return { account: claudeChatAccount(store, params.sessionId) }
     }
   })

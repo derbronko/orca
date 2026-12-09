@@ -7,6 +7,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { useAppStore } from '@/store'
@@ -16,6 +17,7 @@ import { claudeAccountChoices } from '@/components/settings/accounts/claude-assi
 import { useNativeChatClaudeAccount } from './native-chat-claude-account'
 
 const SYSTEM_DEFAULT = '__system_default__'
+const FOLLOW_SELECTION = '__follow_selection__'
 
 /** Which account this chat keeps, and a way to move this chat alone. A chat that keeps no account
  *  shows the status bar's selection it follows; picking an account makes it keep that one. */
@@ -25,19 +27,20 @@ export function NativeChatClaudeAccountChip({
   agent: string | undefined
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const { account, following, change } = useNativeChatClaudeAccount(agent)
+  const { account, following, change, follow } = useNativeChatClaudeAccount(agent)
   const settings = useAppStore((state) => state.settings)
   if (!account && !following) {
     return null
   }
   const choices = claudeAccountChoices(settings, t)
-  // While following, no radio is checked, so picking the selected account still pins it.
-  const value = account ? (account.accountId ?? SYSTEM_DEFAULT) : ''
+  const value = account ? (account.accountId ?? SYSTEM_DEFAULT) : FOLLOW_SELECTION
   const shownValue = account ? value : (settings?.activeClaudeManagedAccountId ?? SYSTEM_DEFAULT)
   // A removed account is not in the list: say so instead of showing another one.
   const shown =
     choices.find((choice) => choice.value === shownValue)?.label ??
     t('components.native-chat.claudeAccount.removed', 'Removed account')
+  const pick = (next: string): Promise<void> =>
+    next === FOLLOW_SELECTION ? follow() : change(next === SYSTEM_DEFAULT ? null : next)
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -71,11 +74,13 @@ export function NativeChatClaudeAccountChip({
         <DropdownMenuRadioGroup
           value={value}
           onValueChange={(next) =>
-            void change(next === SYSTEM_DEFAULT ? null : next).catch((error: unknown) =>
-              toast.error(errorMessage(error))
-            )
+            void pick(next).catch((error: unknown) => toast.error(errorMessage(error)))
           }
         >
+          <DropdownMenuRadioItem value={FOLLOW_SELECTION}>
+            {t('components.native-chat.claudeAccount.follow', 'Follow the selected account')}
+          </DropdownMenuRadioItem>
+          <DropdownMenuSeparator />
           {choices.map((choice) => (
             <DropdownMenuRadioItem key={choice.value} value={choice.value}>
               {choice.label}

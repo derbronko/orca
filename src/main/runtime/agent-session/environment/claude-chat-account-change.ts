@@ -40,13 +40,7 @@ export function claudeChatAccount(
   return pin ? { accountId: pin.accountId } : null
 }
 
-/** Moves one chat to another account. Pin and home change together; the next message replaces the
- *  chat's agent. Other chats and the host selection stay as they are. */
-export async function setClaudeChatAccount(
-  store: ChatAccountStore,
-  sessionId: string,
-  accountId: string | null
-): Promise<void> {
+function localClaudeChat(store: ChatAccountStore, sessionId: string): AgentSessionRecord {
   const record = store.getRecord(sessionId)
   if (
     record?.provider !== 'claude' ||
@@ -55,6 +49,32 @@ export async function setClaudeChatAccount(
   ) {
     throw new Error('Only a Claude chat on this computer can be given an account')
   }
+  return record
+}
+
+/** Releases one chat: it follows the host's selection again, as chats did before pinning. Its home
+ *  stays as it is until the usual follow-the-selection move replaces it. */
+export async function followClaudeAccountSelection(
+  store: ChatAccountStore,
+  sessionId: string
+): Promise<void> {
+  const record = localClaudeChat(store, sessionId)
+  await store.updateRecord(sessionId, {
+    kind: 'account-pin',
+    accountPin: null,
+    accountHome: record.accountHome,
+    now: Date.now()
+  })
+}
+
+/** Moves one chat to another account. Pin and home change together; the next message replaces the
+ *  chat's agent. Other chats and the host selection stay as they are. */
+export async function setClaudeChatAccount(
+  store: ChatAccountStore,
+  sessionId: string,
+  accountId: string | null
+): Promise<void> {
+  const record = localClaudeChat(store, sessionId)
   const accountPin: ClaudeAccountPin = { version: 1, accountId }
   // Throws for an unknown account, before anything is written.
   const accountHome = pinnedClaudeSessionHome(accountPin)

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
+  followClaudeAccountSelection,
   readClaudeChatAccount,
   setClaudeChatAccount,
   type ClaudeChatAccount
@@ -23,6 +24,8 @@ export function useClaudeChatAccount(
   account: ClaudeChatAccount | null
   following: boolean
   change: (accountId: string | null) => Promise<void>
+  /** Releases the chat so it follows the host's selection again. */
+  follow: () => Promise<void>
 } {
   const [read, setRead] = useState<{ account: ClaudeChatAccount | null } | null>(null)
   const sessionId = chat?.sessionId
@@ -50,10 +53,16 @@ export function useClaudeChatAccount(
     },
     [applies, sessionId, target]
   )
+  const follow = useCallback(async () => {
+    if (applies && target && sessionId) {
+      setRead({ account: await followClaudeAccountSelection(target, sessionId) })
+    }
+  }, [applies, sessionId, target])
   return {
     account: read?.account ?? null,
     following: read !== null && read.account === null,
-    change
+    change,
+    follow
   }
 }
 

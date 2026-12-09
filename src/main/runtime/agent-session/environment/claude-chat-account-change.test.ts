@@ -6,7 +6,11 @@ import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecy
 import { ClaudeProfileRouter } from '../../../claude-accounts/profiles/routing/claude-profile-router'
 import { installClaudeProfileRouter } from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { applyAgentSessionRecordCommand } from '../records/agent-session-record-command'
-import { claudeChatAccount, setClaudeChatAccount } from './claude-chat-account-change'
+import {
+  claudeChatAccount,
+  followClaudeAccountSelection,
+  setClaudeChatAccount
+} from './claude-chat-account-change'
 
 describe("changing one chat's Claude account", () => {
   let root = ''
@@ -68,6 +72,16 @@ describe("changing one chat's Claude account", () => {
     await setClaudeChatAccount(store, 'chat', null)
 
     expect(record.accountPin).toEqual({ version: 1, accountId: null })
+  })
+
+  it('follows the host selection again once released, keeping the home it has', async () => {
+    await setClaudeChatAccount(store, 'chat', 'work')
+
+    await followClaudeAccountSelection(store, 'chat')
+
+    expect(claudeChatAccount(store, 'chat')).toBeNull()
+    expect(record.accountPin).toBeUndefined()
+    expect(record.accountHome).toMatchObject({ path: router.accountHome('work') })
   })
 
   it('refuses an unknown account and keeps the chat as it was', async () => {

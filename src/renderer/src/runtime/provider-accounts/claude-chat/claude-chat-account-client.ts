@@ -15,6 +15,17 @@ export async function readClaudeChatAccount(
   return reply.account
 }
 
+/** Releases this chat: it follows the host's selection again. */
+export async function followClaudeAccountSelection(
+  target: RuntimeClientTarget,
+  sessionId: string
+): Promise<ClaudeChatAccount | null> {
+  const reply = await callRuntimeRpc<Reply>(target, 'accounts.followClaudeAccountSelection', {
+    sessionId
+  })
+  return reply.account
+}
+
 /** Moves this chat only; the host's selection and other chats stay as they are. */
 export async function setClaudeChatAccount(
   target: RuntimeClientTarget,
