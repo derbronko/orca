@@ -1,3 +1,4 @@
+import { pinnedClaudeSessionHome } from '../../agent-session/environment/claude-account-pin-founding'
 import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import { structuredAgentRuntimeMetadata } from '../../agent-session/installation/structured-agent-runtime-metadata'
 import { getProfileUserDataPath } from '../../../orca-profiles/profile-storage-paths'
@@ -67,6 +68,11 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
     purpose: 'read' | 'identity' = 'read'
   ): Promise<AgentSessionAccountHome | null> {
     const { provider, location } = record
+    // Launch and check must agree on a pinned chat's home, or its agent is replaced forever.
+    const pinned = provider === 'claude' ? pinnedClaudeSessionHome(record.accountPin) : null
+    if (pinned) {
+      return pinned
+    }
     const metadata = structuredAgentRuntimeMetadata(provider)
     // A chat with no conversation yet starts wherever the selection now points (its catalog read).
     const beforeFirstTurn =
@@ -120,6 +126,25 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
     await this.accounts.prepareHostAgentLaunch(provider)
     const launchEnv = this.structuredAgentLaunchEnv(provider, this.requireStore().getSettings())
     return (await prepare?.({ launchEnv, location })) ?? null
+  }
+
+  /** The home a chat moves to when it switches agents; a pinned chat returns to its own. */
+  async resolveStructuredAgentSwitchHome(
+    agent: StructuredAgentId,
+    record: AgentSessionRecord,
+    permissionMode?: string
+  ): Promise<AgentSessionAccountHome> {
+    const pinned = agent === 'claude' ? pinnedClaudeSessionHome(record.accountPin) : null
+    // Codex's launch prepares its selected account again, so here it's only read: prepared once.
+    return (
+      pinned ??
+      this.resolveStructuredAgentAccountHome(agent, agent === 'codex' ? 'read' : 'launch', {
+        worktree: `id:${record.location.workspaceId}`,
+        location: record.location,
+        launchDirectory: record.launchDirectory,
+        ...(permissionMode ? { permissionMode } : {})
+      })
+    )
   }
 
   /** Resolve account home through this host's agent registration when reading catalogs or switching harnesses. */

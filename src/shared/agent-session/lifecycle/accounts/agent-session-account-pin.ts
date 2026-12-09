@@ -23,9 +23,11 @@ export type ClaudeAccountPin = z.infer<typeof claudeAccountPinSchema>
 export function claudeAccountPin(
   record: Pick<AgentSessionRecord, 'provider' | 'accountPin'>
 ): ClaudeAccountPin | null {
-  if (record.provider !== 'claude') {
-    return null
-  }
-  const parsed = claudeAccountPinSchema.safeParse(record.accountPin)
+  return record.provider === 'claude' ? parseClaudeAccountPin(record.accountPin) : null
+}
+
+/** The stored pin whatever agent the chat runs now: switching back to Claude returns to it. */
+export function parseClaudeAccountPin(value: unknown): ClaudeAccountPin | null {
+  const parsed = claudeAccountPinSchema.safeParse(value)
   return parsed.success ? parsed.data : null
 }

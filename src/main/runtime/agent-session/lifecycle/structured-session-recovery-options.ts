@@ -1,3 +1,4 @@
+import { claudeAccountPin } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-pin'
 import { realpath, stat } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
@@ -120,7 +121,9 @@ export async function structuredSessionRecoveryOptions(
       router &&
       record.provider === 'claude' &&
       record.location.wslDistro === null &&
-      metadata.launchFollowsSelection?.()
+      metadata.launchFollowsSelection?.() &&
+      // The switcher changes the host selection, which a pinned chat ignores.
+      !claudeAccountPin(record)
     ) {
       try {
         const roots = await Promise.all(

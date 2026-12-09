@@ -3,7 +3,12 @@ import type { ClaudeAccountRecipe } from '../../../../shared/agent-session/lifec
 import type { ClaudeProfileRouter } from '../../../claude-accounts/profiles/routing/claude-profile-router'
 import { applyClaudeEnvPatch } from '../../../claude-accounts/runtime-auth/environment'
 import { resolveStructuredClaudeAccountHomePath } from '../../../runtime/agent-session/environment/structured-agent-account-home'
-import { CLAUDE_PROFILE_POINTER_ENV } from '../../../../shared/agent-accounts/claude/claude-profile-routing'
+import {
+  CLAUDE_INJECTED_CONFIG_DIR_ENV,
+  CLAUDE_PROFILE_POINTER_ENV
+} from '../../../../shared/agent-accounts/claude/claude-profile-routing'
+import type { ClaudeAccountPin } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-pin'
+import { claudePinnedHome } from '../../../claude-accounts/profiles/routing/claude-pinned-account-home'
 import { ORCAD_WSL_HOST_ENV } from '../../../../shared/remote-runtime/serve-supervisor/orcad-server-launch-env'
 import { isWslGuestProcessAsync } from '../../../wsl/filesystem/wsl-guest-windows-drive-path'
 
@@ -20,13 +25,46 @@ export async function followsDesktopClaudeSelection(
   )
 }
 
-/** The account a launch runs under is the current selection; the receipt records what it used. */
+/** System default keeps only the user's own CLAUDE_CONFIG_DIR: naming the default folder would
+ *  change the CLI's Keychain identity. */
+function ownConfigDirEnv(router: ClaudeProfileRouter): { CLAUDE_CONFIG_DIR?: string } {
+  const own = router.userConfigDir()
+  return own ? { CLAUDE_CONFIG_DIR: own } : {}
+}
+
+/** Runs a pinned chat on its own account; nothing of the host selection reaches the process. */
+async function preparePinnedLaunchAccount(
+  router: ClaudeProfileRouter,
+  env: Record<string, string>,
+  pin: ClaudeAccountPin
+): Promise<ClaudeAccountRecipe> {
+  const { home, accountId } = claudePinnedHome(router, pin)
+  if (accountId) {
+    await router.prepareAccount(accountId)
+  }
+  delete env[CLAUDE_PROFILE_POINTER_ENV]
+  delete env[CLAUDE_INJECTED_CONFIG_DIR_ENV]
+  delete env.CLAUDE_CONFIG_DIR
+  if (accountId) {
+    applyClaudeEnvPatch(env, { CLAUDE_CONFIG_DIR: home, [CLAUDE_INJECTED_CONFIG_DIR_ENV]: home })
+    return { route: 'managed', accountId, home }
+  }
+  Object.assign(env, ownConfigDirEnv(router))
+  return { route: 'system', home, configDir: env.CLAUDE_CONFIG_DIR ?? null }
+}
+
+/** The account a launch runs under is the chat's pin, else the current selection; the receipt
+ *  records what it used. */
 export async function prepareClaudeLaunchAccount(
   router: ClaudeProfileRouter | undefined,
   env: Record<string, string>,
   recordHome: string,
-  followDesktopSelection = false
+  followDesktopSelection = false,
+  pin: ClaudeAccountPin | null = null
 ): Promise<ClaudeAccountRecipe> {
+  if (router && pin) {
+    return preparePinnedLaunchAccount(router, env, pin)
+  }
   if (!router) {
     const home = followDesktopSelection ? defaultClaudeConfigDir(env) : recordHome
     return { route: 'system', home, configDir: env.CLAUDE_CONFIG_DIR ?? null }
@@ -52,8 +90,14 @@ export async function withClaudeLaunchAccountPin(
   router: ClaudeProfileRouter | undefined,
   env: Record<string, string>,
   recordHome: string,
-  followDesktopSelection = false
+  followDesktopSelection = false,
+  pin: ClaudeAccountPin | null = null
 ): Promise<Record<string, string>> {
+  if (router && pin) {
+    const { home, accountId } = claudePinnedHome(router, pin)
+    const { CLAUDE_CONFIG_DIR: _selected, ...rest } = env
+    return { ...rest, ...(accountId ? { CLAUDE_CONFIG_DIR: home } : ownConfigDirEnv(router)) }
+  }
   const home = router
     ? await resolveStructuredClaudeAccountHomePath({
         launchEnv: env,

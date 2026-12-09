@@ -1,4 +1,7 @@
-import type { ClaudeAccountPin } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-pin'
+import {
+  parseClaudeAccountPin,
+  type ClaudeAccountPin
+} from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-pin'
 import type { AgentSessionExecutionLocation } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import {
@@ -68,4 +71,14 @@ export function foundingClaudeAccount(
   }
   const { home } = claudePinnedHome(router, accountPin)
   return { accountPin, accountHome: agentSessionAccountHome(CLAUDE_STRUCTURED_AGENT, home) }
+}
+
+/** The home a chat's pin runs in, for the host's account checks; null when nothing is pinned here.
+ *  Throws for a removed account. */
+export function pinnedClaudeSessionHome(accountPin: unknown) {
+  const router = getClaudeProfileRouter()
+  const pin = parseClaudeAccountPin(accountPin)
+  return router && pin
+    ? agentSessionAccountHome(CLAUDE_STRUCTURED_AGENT, claudePinnedHome(router, pin).home)
+    : null
 }
