@@ -24452,7 +24452,8 @@
         "chipLabel": "This chat uses {{account}}. Change",
         "menuTitle": "This chat uses",
         "menuHint": "Only this chat changes. Its next message starts on the new account.",
-        "removed": "Removed account"
+        "removed": "Removed account",
+        "following": "Selection: {{account}}"
       }
     },
     "tab": {

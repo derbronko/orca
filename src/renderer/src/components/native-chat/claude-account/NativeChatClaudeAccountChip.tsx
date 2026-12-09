@@ -17,24 +17,26 @@ import { useNativeChatClaudeAccount } from './native-chat-claude-account'
 
 const SYSTEM_DEFAULT = '__system_default__'
 
-/** Which account this chat keeps, and a way to move this chat alone. Only a chat that keeps an
- *  account shows it; the rest follow the status bar's selection. */
+/** Which account this chat keeps, and a way to move this chat alone. A chat that keeps no account
+ *  shows the status bar's selection it follows; picking an account makes it keep that one. */
 export function NativeChatClaudeAccountChip({
   agent
 }: {
   agent: string | undefined
 }): React.JSX.Element | null {
   const t = useTranslate()
-  const { account, change } = useNativeChatClaudeAccount(agent)
+  const { account, following, change } = useNativeChatClaudeAccount(agent)
   const settings = useAppStore((state) => state.settings)
-  if (!account) {
+  if (!account && !following) {
     return null
   }
   const choices = claudeAccountChoices(settings, t)
-  const value = account.accountId ?? SYSTEM_DEFAULT
+  // While following, no radio is checked, so picking the selected account still pins it.
+  const value = account ? (account.accountId ?? SYSTEM_DEFAULT) : ''
+  const shownValue = account ? value : (settings?.activeClaudeManagedAccountId ?? SYSTEM_DEFAULT)
   // A removed account is not in the list: say so instead of showing another one.
   const shown =
-    choices.find((choice) => choice.value === value)?.label ??
+    choices.find((choice) => choice.value === shownValue)?.label ??
     t('components.native-chat.claudeAccount.removed', 'Removed account')
   return (
     <DropdownMenu>
@@ -52,7 +54,13 @@ export function NativeChatClaudeAccountChip({
           )}
         >
           <KeyRound className="size-3" aria-hidden />
-          <span className="min-w-0 truncate text-2xs">{shown}</span>
+          <span className="min-w-0 truncate text-2xs">
+            {account
+              ? shown
+              : t('components.native-chat.claudeAccount.following', 'Selection: {{account}}', {
+                  account: shown
+                })}
+          </span>
           <ChevronDown className="size-3 shrink-0" aria-hidden />
         </Button>
       </DropdownMenuTrigger>

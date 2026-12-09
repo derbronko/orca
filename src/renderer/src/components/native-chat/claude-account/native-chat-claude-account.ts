@@ -13,7 +13,7 @@ export const NativeChatClaudeAccountContext = createContext<{
 } | null>(null)
 
 /** The account a local Claude chat keeps. `account` is null while unknown or when the chat
- *  follows the host's selection. */
+ *  follows the host's selection; `following` is true once the read says it follows. */
 export function useClaudeChatAccount(
   chat: { sessionId: string; target: RuntimeClientTarget } | null,
   agent: string | undefined,
@@ -21,21 +21,22 @@ export function useClaudeChatAccount(
   refreshKey?: unknown
 ): {
   account: ClaudeChatAccount | null
+  following: boolean
   change: (accountId: string | null) => Promise<void>
 } {
-  const [account, setAccount] = useState<ClaudeChatAccount | null>(null)
+  const [read, setRead] = useState<{ account: ClaudeChatAccount | null } | null>(null)
   const sessionId = chat?.sessionId
   const target = chat?.target
   const applies = agent === 'claude' && target?.kind === 'local' && sessionId !== undefined
   useEffect(() => {
     if (!applies || !target || !sessionId) {
-      setAccount(null)
+      setRead(null)
       return
     }
     let current = true
     void readClaudeChatAccount(target, sessionId).then(
-      (found) => current && setAccount(found),
-      () => current && setAccount(null)
+      (found) => current && setRead({ account: found }),
+      () => current && setRead(null)
     )
     return () => {
       current = false
@@ -44,12 +45,16 @@ export function useClaudeChatAccount(
   const change = useCallback(
     async (accountId: string | null) => {
       if (applies && target && sessionId) {
-        setAccount(await setClaudeChatAccount(target, sessionId, accountId))
+        setRead({ account: await setClaudeChatAccount(target, sessionId, accountId) })
       }
     },
     [applies, sessionId, target]
   )
-  return { account, change }
+  return {
+    account: read?.account ?? null,
+    following: read !== null && read.account === null,
+    change
+  }
 }
 
 export function useNativeChatClaudeAccount(agent: string | undefined) {
