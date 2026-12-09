@@ -1,3 +1,5 @@
+import { claudeAccountPin } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-pin'
+import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { crewChatStatusChange } from '../../orchestration/crew/crew-changes'
 import { resolveHostStructuredAgentLaunchEnvironment } from '../launch/structured-agent-launch-support'
 import {
@@ -211,11 +213,14 @@ export async function ensureRuntimeStructuredAgentSessionHost(
         context.onStructuredSessionStatusForMail(summary)
         context.observeWorkerAutoReleaseChat(summary)
         nameChat(summary, options)
-        void maybeAutoRenameWorkspaceOnFirstStructuredTurn(
-          summary,
-          options,
-          firstWorkRenameDeps(context.requireStore(), context.firstWorkRenameRuntime)
-        )
+        void maybeAutoRenameWorkspaceOnFirstStructuredTurn(summary, options, {
+          ...firstWorkRenameDeps(context.requireStore(), context.firstWorkRenameRuntime),
+          // This chat's first message is what gets named, so its account is the one that may see it.
+          getChatClaudePin: () => {
+            const record = getStructuredAgentSessionHost()?.deps.store.getRecord(summary.sessionId)
+            return record ? claudeAccountPin(record) : null
+          }
+        })
       },
       statusSink: workerDockFailureSink(context.structuredAgentStatusSinkFn, {
         getOrchestrationDb: context.getOrchestrationDb

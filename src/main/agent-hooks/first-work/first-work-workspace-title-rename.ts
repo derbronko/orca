@@ -1,6 +1,5 @@
 import { humanizeBranchSlug } from '../../../shared/source-control/ai/naming/branch-name-from-work'
-import { assignedClaudeAccountPin } from '../../runtime/agent-session/environment/claude-account-pin-founding'
-import { resolveGenerationTarget } from './first-work-generation-target'
+import { firstWorkClaudePin, resolveGenerationTarget } from './first-work-generation-target'
 import type { FirstWorkBranchRenameDeps } from './first-work-branch-rename'
 import {
   failedGenerationVerdict,
@@ -49,7 +48,7 @@ export async function runFolderWorkspaceTitleAutoRename(
     folderPath,
     resolvedParams.params.agentId,
     deps,
-    assignedClaudeAccountPin(settings, worktreeId)
+    firstWorkClaudePin(deps, settings, worktreeId)
   )
   if (!target) {
     deps.setRenameError(worktreeId, WORKSPACE_NAME_ENVIRONMENT_FAILED_HEADLINE)

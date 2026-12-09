@@ -23376,7 +23376,8 @@
       "claudeAccount": {
         "chipLabel": "Dieser Chat nutzt {{account}}. Ändern",
         "menuTitle": "Dieser Chat nutzt",
-        "menuHint": "Nur dieser Chat wechselt. Die nächste Nachricht startet auf dem neuen Konto."
+        "menuHint": "Nur dieser Chat wechselt. Die nächste Nachricht startet auf dem neuen Konto.",
+        "removed": "Entferntes Konto"
       }
     },
     "tab": {

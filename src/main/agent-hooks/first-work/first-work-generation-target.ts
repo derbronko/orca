@@ -3,7 +3,18 @@ import {
   prepareLocalCommitMessageAgentEnv,
   type CommitMessageAgentEnvironmentResolvers
 } from '../../text-generation/execution/commit-message-agent-environment'
+import { assignedClaudeAccountPin } from '../../runtime/agent-session/environment/claude-account-pin-founding'
 import type { ClaudeAccountPin } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-pin'
+
+/** The Claude account naming runs on: the chat whose first message it reads, else the workspace's
+ *  or project's assignment. Null leaves it to the selection. */
+export function firstWorkClaudePin(
+  deps: { getChatClaudePin?: (worktreeId: string) => ClaudeAccountPin | null },
+  settings: Parameters<typeof assignedClaudeAccountPin>[0],
+  worktreeId: string
+): ClaudeAccountPin | null {
+  return deps.getChatClaudePin?.(worktreeId) ?? assignedClaudeAccountPin(settings, worktreeId)
+}
 
 export async function resolveGenerationTarget(
   worktreePath: string,

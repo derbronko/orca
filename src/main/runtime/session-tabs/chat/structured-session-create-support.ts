@@ -234,7 +234,8 @@ export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport exte
       provider: input.agent,
       agent: input.agent,
       accountHome: adoption ? adoption.accountHome : selectedAccountHome,
-      ...(pinned ? { accountPin: pinned.accountPin } : {}),
+      // An adopted conversation stays in the home that holds its transcript; a pin from settings would disagree with it.
+      ...(pinned && !adoption ? { accountPin: pinned.accountPin } : {}),
       ...(options ? { options } : {}),
       ...(input.resumeFrom && adoption
         ? {

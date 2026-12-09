@@ -32,7 +32,10 @@ export function NativeChatClaudeAccountChip({
   }
   const choices = claudeAccountChoices(settings, t)
   const value = account.accountId ?? SYSTEM_DEFAULT
-  const shown = choices.find((choice) => choice.value === value)?.label ?? choices[0]!.label
+  // A removed account is not in the list: say so instead of showing another one.
+  const shown =
+    choices.find((choice) => choice.value === value)?.label ??
+    t('components.native-chat.claudeAccount.removed', 'Removed account')
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -41,7 +44,7 @@ export function NativeChatClaudeAccountChip({
           variant="ghost"
           size="xs"
           data-claude-chat-account=""
-          className="h-5.5 min-w-0 max-w-44 shrink justify-start text-chat-foreground-faint"
+          className="h-5.5 min-w-0 max-w-44 shrink justify-start"
           aria-label={t(
             'components.native-chat.claudeAccount.chipLabel',
             'This chat uses {{account}}. Change',

@@ -63,7 +63,8 @@ export class ClaudeProfileRouter {
   readonly pointerPath: string
   private readonly setups = new Map<string, Promise<ClaudeProfileSetupReport>>()
   private env: NodeJS.ProcessEnv
-  private readonly envReady: Promise<unknown>
+  /** The login-shell environment, which decides where System default points. */
+  readonly envReady: Promise<unknown>
   private envResolved: boolean
   constructor(
     private readonly args: {
@@ -185,14 +186,9 @@ export class ClaudeProfileRouter {
     // Login changes since publication can change the route.
     this.writePointer()
     const profile = this.routedProfile()
-    if (!profile) {
-      return this.preparation()
+    if (profile) {
+      await prepareClaudeProfileForLaunch(profile, (v) => this.setUp(v), this.args.refreshWaitMs)
     }
-    await prepareClaudeProfileForLaunch(
-      profile,
-      (value) => this.setUp(value),
-      this.args.refreshWaitMs
-    )
     return this.preparation()
   }
 
@@ -206,6 +202,13 @@ export class ClaudeProfileRouter {
     if (report?.outcome !== 'prepared') {
       throw new Error(CLAUDE_PROFILE_SETUP_FAILED_MESSAGE)
     }
+    return profile.home
+  }
+
+  /** A launch on this account: first setup must succeed, later refreshes may time out. */
+  async prepareAccountForLaunch(accountId: string): Promise<string> {
+    const profile = this.describe(accountId)
+    await prepareClaudeProfileForLaunch(profile, (v) => this.setUp(v), this.args.refreshWaitMs)
     return profile.home
   }
 

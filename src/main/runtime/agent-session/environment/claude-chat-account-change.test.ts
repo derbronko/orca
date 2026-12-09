@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -12,6 +12,7 @@ describe("changing one chat's Claude account", () => {
   let root = ''
   let router: ClaudeProfileRouter
   let record: AgentSessionRecord
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the test fixture supplies only the fields this code reads
   const store = {
     getRecord: () => record,
     updateRecord: async (_id: string, command: never) => {
@@ -24,7 +25,11 @@ describe("changing one chat's Claude account", () => {
     root = mkdtempSync(join(tmpdir(), 'claude-chat-account-'))
     router = new ClaudeProfileRouter({
       getSettings: () => ({
-        claudeManagedAccounts: [{ id: 'work', email: 'a@example.com' }] as never,
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the test fixture supplies only the fields this code reads
+        claudeManagedAccounts: [
+          { id: 'work', email: 'a@example.com' },
+          { id: 'other', email: 'b@example.com' }
+        ] as never,
         activeClaudeManagedAccountId: null,
         activeClaudeManagedAccountIdsByRuntime: undefined,
         agentStatusHooksEnabled: false,
@@ -33,11 +38,14 @@ describe("changing one chat's Claude account", () => {
       dataRoot: join(root, 'data'),
       userHome: join(root, 'home'),
       env: {},
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the test fixture supplies only the fields this code reads
       runSetup: async () => ({ outcome: 'prepared', warnings: [] }) as never
     })
     installClaudeProfileRouter(router)
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the test fixture supplies only the fields this code reads
     record = {
       provider: 'claude',
+      providerHandleChain: [],
       accountHome: { variable: 'CLAUDE_CONFIG_DIR', path: '/old' },
       location: { executionHostId: 'local', wslDistro: null }
     } as never
@@ -67,6 +75,40 @@ describe("changing one chat's Claude account", () => {
 
     expect(record.accountPin).toBeUndefined()
     expect(record.accountHome).toMatchObject({ path: '/old' })
+  })
+
+  describe('a chat that has history', () => {
+    const withHistory = (home: string): AgentSessionRecord => ({
+      ...record,
+      accountHome: { variable: 'CLAUDE_CONFIG_DIR', path: home },
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the chain's length is read
+      providerHandleChain: [{}] as never
+    })
+
+    it('moves when both accounts share one projects folder', async () => {
+      const shared = join(root, 'shared')
+      mkdirSync(shared, { recursive: true })
+      for (const id of ['work', 'other']) {
+        mkdirSync(router.accountHome(id), { recursive: true })
+        symlinkSync(shared, join(router.accountHome(id), 'projects'), 'junction')
+      }
+      record = withHistory(router.accountHome('other'))
+
+      await setClaudeChatAccount(store, 'chat', 'work')
+
+      expect(record.accountPin).toEqual({ version: 1, accountId: 'work' })
+    })
+
+    it('refuses when the new account would not find the history', async () => {
+      for (const id of ['work', 'other']) {
+        mkdirSync(join(router.accountHome(id), 'projects'), { recursive: true })
+      }
+      record = withHistory(router.accountHome('other'))
+
+      await expect(setClaudeChatAccount(store, 'chat', 'work')).rejects.toThrow(/history/)
+
+      expect(record.accountPin).toBeUndefined()
+    })
   })
 
   it('refuses a chat that runs on another host', async () => {

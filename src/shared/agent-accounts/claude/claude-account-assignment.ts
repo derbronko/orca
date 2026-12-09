@@ -15,3 +15,13 @@ export function claudeAssignmentWorkspaceKey(workspaceId: string): string {
 export function claudeAssignmentProjectKey(repoId: string): string {
   return `project:${repoId}`
 }
+
+/** The assignments left once `accountId` is gone, or null when none pointed at it. A removed
+ *  account would otherwise make every new chat in its workspaces and projects fail to start. */
+export function withoutClaudeAssignmentsTo(
+  assignments: Record<string, string> | undefined,
+  accountId: string
+): Record<string, string> | null {
+  const kept = Object.entries(assignments ?? {}).filter(([, assigned]) => assigned !== accountId)
+  return kept.length === Object.keys(assignments ?? {}).length ? null : Object.fromEntries(kept)
+}

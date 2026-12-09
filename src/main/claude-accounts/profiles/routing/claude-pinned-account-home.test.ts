@@ -13,6 +13,7 @@ describe('claudePinnedHome', () => {
     root = mkdtempSync(join(tmpdir(), 'claude-pin-'))
     router = new ClaudeProfileRouter({
       getSettings: () => ({
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the test fixture supplies only the fields this code reads
         claudeManagedAccounts: [
           { id: 'account-a', email: 'a@example.com', managedAuthPath: join(root, 'a') }
         ] as never,

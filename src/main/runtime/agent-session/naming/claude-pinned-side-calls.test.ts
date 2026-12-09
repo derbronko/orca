@@ -17,6 +17,7 @@ describe('Claude work next to a pinned chat', () => {
     root = mkdtempSync(join(tmpdir(), 'claude-pin-side-'))
     router = new ClaudeProfileRouter({
       getSettings: () => ({
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the test fixture supplies only the fields this code reads
         claudeManagedAccounts: [
           { id: 'pinned', email: 'a@example.com' },
           { id: 'selected', email: 'b@example.com' }
@@ -29,6 +30,7 @@ describe('Claude work next to a pinned chat', () => {
       dataRoot: join(root, 'data'),
       userHome: join(root, 'home'),
       env: {},
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the test fixture supplies only the fields this code reads
       runSetup: async () => ({ outcome: 'prepared', warnings: [] }) as never
     })
     mkdirSync(router.accountHome('selected'), { recursive: true })
@@ -41,6 +43,7 @@ describe('Claude work next to a pinned chat', () => {
   })
 
   it("names the chat on the chat's account", async () => {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the test fixture supplies only the fields this code reads
     const record = {
       provider: 'claude',
       accountPin: { version: 1, accountId: 'pinned' },
@@ -51,6 +54,7 @@ describe('Claude work next to a pinned chat', () => {
       record,
       root,
       async () => ({ CLAUDE_CONFIG_DIR: router.accountHome('selected') }),
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the test fixture supplies only the fields this code reads
       {} as never
     )
 
@@ -69,6 +73,7 @@ describe('Claude work next to a pinned chat', () => {
     const prepared = await prepareLocalCommitMessageAgentEnv(
       'claude',
       {
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the test fixture supplies only the fields this code reads
         prepareForClaudeLaunch: async () => ({ envPatch: { CLAUDE_CONFIG_DIR: selected } }) as never
       },
       undefined,

@@ -1,3 +1,4 @@
+import { withoutClaudeAssignmentsTo } from '../../shared/agent-accounts/claude/claude-account-assignment'
 import type {
   ClaudeAccountSignIn,
   ClaudeRateLimitAccountsState,
@@ -148,7 +149,17 @@ export class ClaudeAccountService {
 
   removeAccount(accountId: string): Promise<ClaudeRateLimitAccountsState> {
     this.supersedePendingLogin()
-    return this.serializeMutation(() => this.trackSelection(() => this.selection.remove(accountId)))
+    return this.serializeMutation(async () => {
+      const state = await this.trackSelection(() => this.selection.remove(accountId))
+      const assignments = withoutClaudeAssignmentsTo(
+        this.store.getSettings().claudeAccountAssignments,
+        accountId
+      )
+      if (assignments) {
+        this.store.updateSettings({ claudeAccountAssignments: assignments })
+      }
+      return state
+    })
   }
 
   // Outside the mutation queue: a pending sign-in can hold it for minutes, and this

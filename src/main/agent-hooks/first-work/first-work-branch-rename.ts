@@ -33,9 +33,9 @@ import {
 import type { resolveCommitMessageSettings as resolveTextGenerationParams } from '../../text-generation/commit-message-text-generation'
 import type { CommitMessageAgentEnvironmentResolvers } from '../../text-generation/execution/commit-message-agent-environment'
 import type { AgentGenerationFailureOutput } from '../../text-generation/failures/agent-failure-output'
+import type { ClaudeAccountPin } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-pin'
 import type { ClaudeChatAccountSettings } from '../../../shared/agent-accounts/claude/claude-account-assignment'
-import { assignedClaudeAccountPin } from '../../runtime/agent-session/environment/claude-account-pin-founding'
-import { resolveGenerationTarget } from './first-work-generation-target'
+import { firstWorkClaudePin, resolveGenerationTarget } from './first-work-generation-target'
 import { runFolderWorkspaceTitleAutoRename } from './first-work-workspace-title-rename'
 import { isWslMoveRepoBlocked } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-background-backoff'
 import { isFirstWorkGenerationBackingOff } from './first-work-generation-backoff'
@@ -73,6 +73,8 @@ export type FirstWorkBranchRenameDeps = FirstWorkAttemptDeps & {
     ClaudeChatAccountSettings
   getRepo: (repoId: string) => Repo | undefined
   getAgentEnvResolvers: () => CommitMessageAgentEnvironmentResolvers | undefined
+  /** The account of the chat whose first message started this; absent for a retry. */
+  getChatClaudePin?: (worktreeId: string) => ClaudeAccountPin | null
   getCurrentDisplayName: (worktreeId: string) => string | undefined
   getFolderWorkspacePath?: (worktreeId: string) => string | undefined
   isFolderWorkspaceWslMoveBlocked?: (worktreeId: string) => boolean
@@ -228,7 +230,7 @@ async function runAutoRename(
     worktreePath,
     params.agentId,
     deps,
-    assignedClaudeAccountPin(settings, worktreeId)
+    firstWorkClaudePin(deps, settings, worktreeId)
   )
   if (!target) {
     deps.setRenameError(worktreeId, BRANCH_NAME_ENVIRONMENT_FAILED_HEADLINE)

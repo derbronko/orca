@@ -2,11 +2,33 @@ import {
   claudeAccountPin,
   type ClaudeAccountPin
 } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-pin'
+import { realpath } from 'node:fs/promises'
+import { join } from 'node:path'
+import { requireLegacyAgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { agentSessionProviderHandleChainHead } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
+import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
+import { getClaudeProfileRouter } from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import type { AgentSessionRecordStore } from '../records/agent-session-record-store'
 import { pinnedClaudeSessionHome } from './claude-account-pin-founding'
 
 type ChatAccountStore = Pick<AgentSessionRecordStore, 'getRecord' | 'updateRecord'>
+
+async function sharesProjects(
+  current: AgentSessionRecord['accountHome'],
+  target: AgentSessionRecord['accountHome']
+): Promise<boolean> {
+  try {
+    const [from, to] = await Promise.all(
+      [current, target].map((home) =>
+        realpath(join(requireLegacyAgentSessionAccountHome(home).path, 'projects'))
+      )
+    )
+    return from === to
+  } catch {
+    return false
+  }
+}
 
 /** The account one chat is pinned to; null when it follows the host's selection. */
 export function claudeChatAccount(
@@ -38,6 +60,16 @@ export async function setClaudeChatAccount(
   const accountHome = pinnedClaudeSessionHome(accountPin)
   if (!accountHome) {
     throw new Error('Claude accounts are not available on this computer')
+  }
+  // A chat with history resumes from the folder of its first account; the new one must read the same.
+  if (agentSessionProviderHandleChainHead(record.providerHandleChain)) {
+    const router = getClaudeProfileRouter()
+    if (accountId && router) {
+      await router.prepareAccountForLaunch(accountId)
+    }
+    if (!(await sharesProjects(record.accountHome, accountHome))) {
+      throw new Error("This chat's history is not shared with that account, so it cannot move.")
+    }
   }
   await store.updateRecord(sessionId, {
     kind: 'account-pin',

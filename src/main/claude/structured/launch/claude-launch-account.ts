@@ -39,9 +39,8 @@ async function preparePinnedLaunchAccount(
   pin: ClaudeAccountPin
 ): Promise<ClaudeAccountRecipe> {
   const { home, accountId } = claudePinnedHome(router, pin)
-  if (accountId) {
-    await router.prepareAccount(accountId)
-  }
+  // System default points where the login shell says; ask only once that is known.
+  await (accountId ? router.prepareAccountForLaunch(accountId) : router.envReady)
   delete env[CLAUDE_PROFILE_POINTER_ENV]
   delete env[CLAUDE_INJECTED_CONFIG_DIR_ENV]
   delete env.CLAUDE_CONFIG_DIR
