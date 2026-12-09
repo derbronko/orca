@@ -10,6 +10,7 @@ import {
   SelectValue
 } from '../../../ui/select'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
+import { ClaudeAccountDot } from './ClaudeAccountDot'
 import { claudeAccountChoices } from './claude-account-choices'
 import { useClaudeSystemDefaultEmail } from './use-claude-system-default-email'
 import { CLAUDE_INHERIT, useClaudeAccountAssignment } from './use-claude-account-assignment'
@@ -67,7 +68,10 @@ export function ClaudeAccountAssignmentSelect({
           <SelectSeparator />
           {claudeAccountChoices(settings, t, systemDefaultEmail).map((choice) => (
             <SelectItem key={choice.value} value={choice.value}>
-              {choice.label}
+              <span className="flex min-w-0 items-center gap-2">
+                <ClaudeAccountDot color={choice.color} />
+                {choice.label}
+              </span>
             </SelectItem>
           ))}
         </SelectContent>

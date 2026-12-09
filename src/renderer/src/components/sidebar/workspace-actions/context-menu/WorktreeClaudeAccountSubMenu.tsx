@@ -9,6 +9,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger
 } from '@/components/ui/dropdown-menu'
+import { ClaudeAccountDot } from '@/components/settings/accounts/claude-assignment/ClaudeAccountDot'
 import { claudeAccountChoices } from '@/components/settings/accounts/claude-assignment/claude-account-choices'
 import { useClaudeSystemDefaultEmail } from '@/components/settings/accounts/claude-assignment/use-claude-system-default-email'
 import {
@@ -45,7 +46,10 @@ export function WorktreeClaudeAccountSubMenu({
           <DropdownMenuSeparator />
           {claudeAccountChoices(settings, t, systemDefaultEmail).map((choice) => (
             <DropdownMenuRadioItem key={choice.value} value={choice.value}>
-              {choice.label}
+              <span className="flex min-w-0 items-center gap-2">
+                <ClaudeAccountDot color={choice.color} />
+                {choice.label}
+              </span>
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>

@@ -3,6 +3,8 @@ export type ClaudeChatAccountSettings = {
   claudeChatsKeepAccount?: boolean
   /** Account new Claude chats of a workspace or project keep. */
   claudeAccountAssignments?: Record<string, string>
+  /** Colours the user chose per saved account id; the rest show an automatic colour. */
+  claudeAccountColors?: Record<string, string>
 }
 
 /** Keys and values of `GlobalSettings.claudeAccountAssignments`. */

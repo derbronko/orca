@@ -14,6 +14,8 @@ import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
 import { errorMessage } from '../../../../../shared/errors/error-message'
 import { claudeAccountChoices } from '@/components/settings/accounts/claude-assignment/claude-account-choices'
+import { claudeAccountColor } from '../../../../../shared/agent-accounts/claude/claude-account-color'
+import { ClaudeAccountDot } from '@/components/settings/accounts/claude-assignment/ClaudeAccountDot'
 import { useClaudeSystemDefaultEmail } from '@/components/settings/accounts/claude-assignment/use-claude-system-default-email'
 import { useNativeChatClaudeAccount } from './native-chat-claude-account'
 
@@ -43,6 +45,8 @@ export function NativeChatClaudeAccountChip({
     t('components.native-chat.claudeAccount.removed', 'Removed account')
   const globalLabel =
     globalValue === SYSTEM_DEFAULT && systemDefaultEmail ? systemDefaultEmail : labelOf(globalValue)
+  const colorOf = (id: string): string =>
+    choices.find((choice) => choice.value === id)?.color ?? claudeAccountColor(undefined, null)
   const shown = account ? labelOf(value) : globalLabel
   const pick = (next: string): Promise<void> =>
     next === FOLLOW_SELECTION ? follow() : change(next === SYSTEM_DEFAULT ? null : next)
@@ -68,7 +72,11 @@ export function NativeChatClaudeAccountChip({
           aria-label={label}
           title={label}
         >
-          <KeyRound className={account ? 'size-3 text-primary' : 'size-3'} aria-hidden />
+          <KeyRound
+            className="size-3"
+            style={account ? { color: colorOf(value) } : undefined}
+            aria-hidden
+          />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="top" className="w-72">
@@ -82,14 +90,20 @@ export function NativeChatClaudeAccountChip({
           }
         >
           <DropdownMenuRadioItem value={FOLLOW_SELECTION}>
-            {t('components.native-chat.claudeAccount.follow', 'Orca default: {{account}}', {
-              account: globalLabel
-            })}
+            <span className="flex min-w-0 items-center gap-2">
+              <ClaudeAccountDot color={colorOf(globalValue)} />
+              {t('components.native-chat.claudeAccount.follow', 'Orca default: {{account}}', {
+                account: globalLabel
+              })}
+            </span>
           </DropdownMenuRadioItem>
           <DropdownMenuSeparator />
           {choices.map((choice) => (
             <DropdownMenuRadioItem key={choice.value} value={choice.value}>
-              {choice.label}
+              <span className="flex min-w-0 items-center gap-2">
+                <ClaudeAccountDot color={choice.color} />
+                {choice.label}
+              </span>
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>

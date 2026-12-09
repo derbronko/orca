@@ -27314,6 +27314,12 @@
       "keepChatAccount": {
         "title": "Chats keep their account",
         "description": "A new Claude chat stays on the account it started on, even when you select another one later. A workspace or project can pick its own account."
+      },
+      "colors": {
+        "title": "Account colours",
+        "description": "Each account gets a colour that shows in the chat key and in the account lists. Pick your own, for example to match a brand.",
+        "pick": "Colour for {{account}}",
+        "automatic": "Automatic"
       }
     },
     "codex": {

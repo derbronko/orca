@@ -26049,6 +26049,12 @@
       "keepChatAccount": {
         "title": "Chats behalten ihr Konto",
         "description": "Ein neuer Claude-Chat bleibt auf dem Konto, mit dem er gestartet ist, auch wenn du später ein anderes wählst. Ein Workspace oder Projekt kann ein eigenes Konto festlegen."
+      },
+      "colors": {
+        "title": "Kontofarben",
+        "description": "Jedes Konto bekommt eine Farbe, die am Schlüssel im Chat und in den Kontolisten erscheint. Wähle eine eigene, zum Beispiel passend zu einer Marke.",
+        "pick": "Farbe für {{account}}",
+        "automatic": "Automatisch"
       }
     },
     "codex": {

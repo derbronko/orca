@@ -44,6 +44,7 @@ import { ManagedDataAccountsSection } from './providers/ManagedDataAccountsSecti
 import { renderAccountsRemovalDialogs } from './accounts-pane-removal-dialogs'
 import { useAccountsPaneOrder } from './accounts-pane-order'
 import { useAccountsPaneRoster } from './use-accounts-pane-roster'
+import { ClaudeAccountColorsSetting } from './claude-assignment/ClaudeAccountColorsSetting'
 import { ClaudeChatsKeepAccountSetting } from './claude-assignment/ClaudeChatsKeepAccountSetting'
 import { useAccountsPaneUsageActions } from './use-accounts-pane-usage-actions'
 import { useAccountsPaneCodexStatus } from './use-accounts-pane-codex-status'
@@ -320,6 +321,9 @@ export function AccountsPane({
     ) : null,
     claudeSectionShown && !isRemoteAccountScope && !wslHostDistro ? (
       <ClaudeChatsKeepAccountSetting key={`keep-account:${accountOwnerKey}`} />
+    ) : null,
+    claudeSectionShown && !isRemoteAccountScope && !wslHostDistro ? (
+      <ClaudeAccountColorsSetting key={`account-colors:${accountOwnerKey}`} />
     ) : null,
     wslSupportedPlatform &&
     !isRemoteAccountScope &&
