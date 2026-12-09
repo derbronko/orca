@@ -2,6 +2,7 @@ import {
   admitStructuredAgentSessionFork,
   type StructuredAgentSessionForkInput
 } from './structured-agent-session-fork-source'
+import { claudeAccountPin } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-pin'
 import { agentSessionJournalProviderHandle } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import { defaultAgentChatLabel } from '../../../../shared/agent-session/conversation-naming/agent-session-chat-label'
 import { normalizeAgentSessionConversationName } from '../../../../shared/agent-session/conversation-naming/agent-session-conversation-name'
@@ -41,6 +42,7 @@ export async function prepareStructuredAgentSessionFork(
     provider: input.agent,
     agent: input.agent,
     accountHome: record.accountHome,
+    ...(claudeAccountPin(record) ? { accountPin: claudeAccountPin(record)! } : {}),
     runtimeKind: 'native' as const,
     options: {
       ...record.options,

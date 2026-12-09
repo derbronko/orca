@@ -1,3 +1,4 @@
+import { claudeAccountPin } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-pin'
 import {
   agentSessionRefusalError,
   isAgentSessionRefusalError
@@ -78,6 +79,7 @@ export function resolveCommittedStructuredAgentSessionAdoptionIntent(input: {
     provider: input.agent,
     agent: input.agent,
     accountHome: replay.record.accountHome,
+    ...(claudeAccountPin(replay.record) ? { accountPin: claudeAccountPin(replay.record)! } : {}),
     ...(input.forkFrom
       ? {
           options: {

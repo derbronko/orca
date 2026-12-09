@@ -138,6 +138,8 @@ export type AgentSessionRecord = AgentSessionProviderSwitchFields & {
   lastRunPlacement?: AgentSessionRunPlacement
   /** Optional host-written construction observation; checked independently of record readability. */
   acquiredAccount?: unknown
+  /** Chosen at creation; read through `claudeAccountPin`. */
+  accountPin?: unknown
   /** Initial launch directory in host path syntax. Floating sessions resume here; worktree/folder IDs resolve their durable location. */
   launchDirectory?: string
   /** Provider options the user chose, replayed whenever a new owner starts the session. */
