@@ -10,6 +10,8 @@ import {
   resolveClaudeChildEnvSources,
   type ClaudeEnvDeps
 } from '../structured/launch/claude-structured-child-env'
+import { resolveClaudeStructuredLaunchHome } from '../structured/launch/claude-structured-launch-home'
+import { claudeAccountPin } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-pin'
 import { claudeStructuredLaunchArgs } from '../structured/launch/claude-structured-launch-args'
 import {
   claudeConfigDirEnvPatch,
@@ -44,7 +46,8 @@ export function claudeNamingInvocation(
       ? Promise.resolve(pinned)
       : sources.resolveWorkspacePath(record.location.workspaceId)
     const router = getClaudeProfileRouter()
-    const policy = router?.preparation()
+    const pin = claudeAccountPin(record)
+    const policy = pin ? undefined : router?.preparation()
     const systemHome = router?.systemDefaultHome()
     const savedHome = requireLegacyAgentSessionAccountHome(record.accountHome).path
     return (async () => {
@@ -63,11 +66,14 @@ export function claudeNamingInvocation(
             : {})
       })
       const env = claudeChildEnv(resolved, undefined, { runtimeOnPath: false })
-      const home = policy
-        ? policy.provenance === 'system'
-          ? env.CLAUDE_CONFIG_DIR?.trim() || systemHome || policy.configDir
-          : policy.configDir
-        : savedHome
+      const home =
+        router && pin
+          ? await resolveClaudeStructuredLaunchHome(router, env, savedHome, pin)
+          : policy
+            ? policy.provenance === 'system'
+              ? env.CLAUDE_CONFIG_DIR?.trim() || systemHome || policy.configDir
+              : policy.configDir
+            : savedHome
       if (policy) {
         applyClaudeEnvPatch(env, policy.envPatch)
       }

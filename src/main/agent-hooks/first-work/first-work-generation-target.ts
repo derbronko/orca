@@ -3,13 +3,20 @@ import {
   prepareLocalCommitMessageAgentEnv,
   type CommitMessageAgentEnvironmentResolvers
 } from '../../text-generation/execution/commit-message-agent-environment'
+import type { ClaudeAccountPin } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-pin'
 
 export async function resolveGenerationTarget(
   worktreePath: string,
   agentId: string,
-  deps: { getAgentEnvResolvers: () => CommitMessageAgentEnvironmentResolvers | undefined }
+  deps: { getAgentEnvResolvers: () => CommitMessageAgentEnvironmentResolvers | undefined },
+  claudePin: ClaudeAccountPin | null = null
 ): Promise<CommitMessageGenerationTarget | null> {
-  const localEnv = await prepareLocalCommitMessageAgentEnv(agentId, deps.getAgentEnvResolvers())
+  const localEnv = await prepareLocalCommitMessageAgentEnv(
+    agentId,
+    deps.getAgentEnvResolvers(),
+    undefined,
+    claudePin
+  )
   if (!localEnv.ok) {
     return null
   }

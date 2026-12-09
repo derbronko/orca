@@ -21,7 +21,10 @@ import { resolveRegisteredWorktreePath } from '../../worktrees/removal/registere
 import { getLocalGitOptionsForRegisteredWorktree } from '../../worktrees/local-worktree-runtime-options'
 import { gitExecFileAsync } from '../../../git/command-runner/git-exec-file'
 import { withLinkedIssueDraftContext } from '../../../../shared/source-control/ai/recipes/source-control-ai-action-variables'
-import { resolveSourceControlAiLinkedIssueMeta } from '../../source-control/source-control-ai-linked-issue'
+import {
+  resolveSourceControlAiLinkedIssueMeta,
+  resolveSourceControlAiClaudeAccountPin
+} from '../../source-control/source-control-ai-linked-issue'
 import { resolveHostedReviewBodyForGeneration } from '../../../source-control/pull-request-template'
 import { loadPullRequestLinkedIssue } from '../../../source-control/pull-request-linked-issue'
 import type { FilesystemHandlerContext } from '../filesystem-handler-context'
@@ -143,7 +146,8 @@ export function registerFilesystemGitPullRequestGenerationHandlers(
       const localEnv = await prepareLocalCommitMessageAgentEnv(
         resolvedSettings.params.agentId,
         commitMessageAgentEnv,
-        getLocalAgentRuntimeTarget(gitOptions)
+        getLocalAgentRuntimeTarget(gitOptions),
+        resolveSourceControlAiClaudeAccountPin(store, args, worktreePath)
       )
       if (!localEnv.ok) {
         return { success: false, error: localEnv.error }

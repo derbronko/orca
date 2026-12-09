@@ -33,6 +33,8 @@ import {
 import type { resolveCommitMessageSettings as resolveTextGenerationParams } from '../../text-generation/commit-message-text-generation'
 import type { CommitMessageAgentEnvironmentResolvers } from '../../text-generation/execution/commit-message-agent-environment'
 import type { AgentGenerationFailureOutput } from '../../text-generation/failures/agent-failure-output'
+import type { ClaudeChatAccountSettings } from '../../../shared/agent-accounts/claude/claude-account-assignment'
+import { assignedClaudeAccountPin } from '../../runtime/agent-session/environment/claude-account-pin-founding'
 import { resolveGenerationTarget } from './first-work-generation-target'
 import { runFolderWorkspaceTitleAutoRename } from './first-work-workspace-title-rename'
 import { isWslMoveRepoBlocked } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-background-backoff'
@@ -67,7 +69,8 @@ export {
 export type FirstWorkBranchRenameDeps = FirstWorkAttemptDeps & {
   getSettings: () => Parameters<typeof resolveTextGenerationParams>[0] &
     Parameters<typeof getConfiguredBranchPrefix>[0] &
-    Partial<Pick<GlobalSettings, 'autoRenameBranchFromWork'>>
+    Partial<Pick<GlobalSettings, 'autoRenameBranchFromWork'>> &
+    ClaudeChatAccountSettings
   getRepo: (repoId: string) => Repo | undefined
   getAgentEnvResolvers: () => CommitMessageAgentEnvironmentResolvers | undefined
   getCurrentDisplayName: (worktreeId: string) => string | undefined
@@ -221,7 +224,12 @@ async function runAutoRename(
     return { outcome: resolved.outcome, settles: false }
   }
 
-  const target = await resolveGenerationTarget(worktreePath, params.agentId, deps)
+  const target = await resolveGenerationTarget(
+    worktreePath,
+    params.agentId,
+    deps,
+    assignedClaudeAccountPin(settings, worktreeId)
+  )
   if (!target) {
     deps.setRenameError(worktreeId, BRANCH_NAME_ENVIRONMENT_FAILED_HEADLINE)
     return failed('could not prepare generation environment', false)

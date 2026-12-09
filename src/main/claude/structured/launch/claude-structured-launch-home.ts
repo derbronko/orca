@@ -3,14 +3,16 @@ import type { ClaudeProfileRouter } from '../../../claude-accounts/profiles/rout
 import { AgentSessionPreSpawnError } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import { resolveSessionFilePath } from '../../../native-chat/session-file-resolver'
 import { prepareClaudeLaunchAccount } from './claude-launch-account'
+import type { ClaudeAccountPin } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-pin'
 
-/** Follow the current account selection and pin its environment for this launch. */
+/** Run on the chat's pinned account, else the current selection, and set the environment for it. */
 export async function resolveClaudeStructuredLaunchHome(
   router: ClaudeProfileRouter | undefined,
   env: Record<string, string>,
-  recordHome: string
+  recordHome: string,
+  pin: ClaudeAccountPin | null = null
 ): Promise<string> {
-  return (await prepareClaudeLaunchAccount(router, env, recordHome)).home
+  return (await prepareClaudeLaunchAccount(router, env, recordHome, false, pin)).home
 }
 
 async function claudeTranscriptExists(input: {

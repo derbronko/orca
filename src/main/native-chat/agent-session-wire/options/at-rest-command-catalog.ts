@@ -6,6 +6,8 @@ import type {
   AtRestCommandChange,
   StructuredAgentSessionAtRestCommands
 } from './structured-agent-session-at-rest-commands'
+import { claudeAccountPin } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-pin'
+import { pinnedClaudeSessionHome } from '../../../runtime/agent-session/environment/claude-account-pin-founding'
 import { atRestCommandContextReady } from './at-rest-command-context'
 import { stat } from 'node:fs/promises'
 import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
@@ -154,7 +156,7 @@ export class AtRestCommandCatalog implements StructuredAgentSessionAtRestCommand
     return JSON.stringify([
       record.provider,
       // A selected account changes through retireContext, not per chat.
-      this.source.resolveAccountHome ? null : record.accountHome,
+      this.source.resolveAccountHome ? claudeAccountPin(record) : record.accountHome,
       record.location.workspaceId,
       agentSessionPinnedLaunchDirectory(record)
     ])
@@ -238,7 +240,9 @@ export class AtRestCommandCatalog implements StructuredAgentSessionAtRestCommand
         throw error
       })
       const accountHome =
-        (await wait(Promise.resolve(this.source.resolveAccountHome?.()))) ?? record.accountHome
+        pinnedClaudeSessionHome(claudeAccountPin(record)) ??
+        (await wait(Promise.resolve(this.source.resolveAccountHome?.()))) ??
+        record.accountHome
       const chat = { ...record, accountHome }
       attempt.signal.throwIfAborted()
       if (!directory?.isDirectory()) {

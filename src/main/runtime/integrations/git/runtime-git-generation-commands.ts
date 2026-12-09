@@ -1,3 +1,4 @@
+import { assignedClaudeAccountPin } from '../../agent-session/environment/claude-account-pin-founding'
 import {
   textGenerationFailure,
   textGenerationFailureCodeFields
@@ -108,7 +109,8 @@ export class RuntimeGitGenerationCommands {
         const localEnv = await prepareLocalCommitMessageAgentEnv(
           resolvedSettings.params.agentId,
           this.host.getCommitMessageAgentEnvironment?.(),
-          localAgentRuntimeTargetForTarget(target)
+          localAgentRuntimeTargetForTarget(target),
+          assignedClaudeAccountPin(this.host.getRuntimeSettings(), target.worktree.id)
         )
         if (!localEnv.ok) {
           return { success: false, error: localEnv.error }
@@ -223,7 +225,8 @@ export class RuntimeGitGenerationCommands {
     const localEnv = await prepareLocalCommitMessageAgentEnv(
       resolvedSettings.params.agentId,
       this.host.getCommitMessageAgentEnvironment?.(),
-      localAgentRuntimeTargetForTarget(target)
+      localAgentRuntimeTargetForTarget(target),
+      assignedClaudeAccountPin(this.host.getRuntimeSettings(), target.worktree.id)
     )
     if (!localEnv.ok) {
       return { success: false, error: localEnv.error }

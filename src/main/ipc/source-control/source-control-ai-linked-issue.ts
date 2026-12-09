@@ -3,6 +3,8 @@ import type { Store } from '../../persistence/loading-store/store'
 import { isLinkedIssueNumber } from '../../../shared/source-control/ai/recipes/source-control-ai-action-variables'
 import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
 import { splitWorktreeIdForFilesystem } from '../../../shared/worktree/id'
+import type { ClaudeAccountPin } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-pin'
+import { assignedClaudeAccountPin } from '../../runtime/agent-session/environment/claude-account-pin-founding'
 
 export type LinkedIssueLookupArgs = {
   worktreeId?: string
@@ -37,15 +39,11 @@ function matchesRequestPath(
 
 /** Validate independent ID/path/repo inputs; renderer-derived stale pairs still agree.
  * Folder workspace suffixes remain part of the raw metadata key while validation uses the stripped path. */
-export function resolveSourceControlAiLinkedIssueMeta(
-  store: Store,
+function requestedWorktreeId(
   args: LinkedIssueLookupArgs,
-  resolvedWorktreePath?: string
-): WorktreeMeta | null {
+  resolvedWorktreePath: string | undefined
+): string | null {
   if (typeof args.worktreeId !== 'string' || !args.worktreeId) {
-    return null
-  }
-  if (typeof store.getWorktreeMeta !== 'function') {
     return null
   }
   const parsed = splitWorktreeIdForFilesystem(args.worktreeId)
@@ -59,7 +57,29 @@ export function resolveSourceControlAiLinkedIssueMeta(
   if (!matchesRequestPath(parsed.worktreePath, args, resolvedWorktreePath)) {
     return null
   }
-  return store.getWorktreeMeta(args.worktreeId) ?? null
+  return args.worktreeId
+}
+
+export function resolveSourceControlAiLinkedIssueMeta(
+  store: Store,
+  args: LinkedIssueLookupArgs,
+  resolvedWorktreePath?: string
+): WorktreeMeta | null {
+  const worktreeId = requestedWorktreeId(args, resolvedWorktreePath)
+  if (!worktreeId || typeof store.getWorktreeMeta !== 'function') {
+    return null
+  }
+  return store.getWorktreeMeta(worktreeId) ?? null
+}
+
+/** The Claude account assigned to the requesting workspace, so its diff goes to no other one. */
+export function resolveSourceControlAiClaudeAccountPin(
+  store: Store,
+  args: LinkedIssueLookupArgs,
+  resolvedWorktreePath?: string
+): ClaudeAccountPin | null {
+  const worktreeId = requestedWorktreeId(args, resolvedWorktreePath)
+  return worktreeId ? assignedClaudeAccountPin(store.getSettings(), worktreeId) : null
 }
 
 export function resolveSourceControlAiLinkedIssue(

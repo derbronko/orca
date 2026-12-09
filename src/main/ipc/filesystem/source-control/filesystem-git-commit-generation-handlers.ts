@@ -18,7 +18,10 @@ import { SSH_HOST_NOT_SERVED_MESSAGE } from '../../../providers/ssh-host-not-ser
 import { resolveRegisteredWorktreePath } from '../../worktrees/removal/registered-worktree-roots-cache'
 import { getLocalGitOptionsForRegisteredWorktree } from '../../worktrees/local-worktree-runtime-options'
 import { withLinkedIssueDraftContext } from '../../../../shared/source-control/ai/recipes/source-control-ai-action-variables'
-import { resolveSourceControlAiLinkedIssue } from '../../source-control/source-control-ai-linked-issue'
+import {
+  resolveSourceControlAiLinkedIssue,
+  resolveSourceControlAiClaudeAccountPin
+} from '../../source-control/source-control-ai-linked-issue'
 import { prepareLocalCommitMessageAgentEnv } from '../../../text-generation/execution/commit-message-agent-environment'
 import {
   CANCELED_GENERATION_RESULT,
@@ -111,7 +114,8 @@ export function registerFilesystemGitCommitGenerationHandlers(
           const localEnv = await prepareLocalCommitMessageAgentEnv(
             resolvedSettings.params.agentId,
             commitMessageAgentEnv,
-            getLocalAgentRuntimeTarget(gitOptions)
+            getLocalAgentRuntimeTarget(gitOptions),
+            resolveSourceControlAiClaudeAccountPin(store, args, worktreePath)
           )
           if (!localEnv.ok) {
             return { success: false, error: localEnv.error }

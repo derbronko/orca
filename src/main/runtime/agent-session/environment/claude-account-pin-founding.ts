@@ -10,6 +10,7 @@ import {
   claudeAssignmentWorkspaceKey
 } from '../../../../shared/agent-accounts/claude/claude-account-assignment'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
+import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
 import { getSelectedClaudeAccountIdForTarget } from '../../../claude-accounts/selection/runtime-selection'
 import { agentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
@@ -27,6 +28,23 @@ type FoundingSettings = Partial<
   >
 >
 
+/** The account assigned to a workspace, else to its project; null when neither is assigned. */
+export function assignedClaudeAccountPin(
+  settings: FoundingSettings,
+  workspaceId: string
+): ClaudeAccountPin | null {
+  const assignments = settings.claudeAccountAssignments ?? {}
+  const assigned =
+    assignments[claudeAssignmentWorkspaceKey(workspaceId)] ??
+    // A folder workspace belongs to no project.
+    (parseWorkspaceKey(workspaceId)?.type === 'folder'
+      ? undefined
+      : assignments[claudeAssignmentProjectKey(getRepoIdFromWorktreeId(workspaceId))])
+  return assigned === undefined
+    ? null
+    : { version: 1, accountId: assigned === CLAUDE_SYSTEM_DEFAULT_ASSIGNMENT ? null : assigned }
+}
+
 /** The account a new chat keeps: its workspace's, else its project's, else (when the host keeps
  *  chats on their account) the selected one. Null leaves the chat following the selection. */
 export function foundingClaudeAccountPin(
@@ -37,17 +55,9 @@ export function foundingClaudeAccountPin(
   if (location.executionHostId !== LOCAL_EXECUTION_HOST_ID || location.wslDistro !== null) {
     return null
   }
-  const assignments = settings.claudeAccountAssignments ?? {}
-  const assigned =
-    assignments[claudeAssignmentWorkspaceKey(location.workspaceId)] ??
-    (location.workspaceKind === 'git-worktree'
-      ? assignments[claudeAssignmentProjectKey(getRepoIdFromWorktreeId(location.workspaceId))]
-      : undefined)
-  if (assigned !== undefined) {
-    return {
-      version: 1,
-      accountId: assigned === CLAUDE_SYSTEM_DEFAULT_ASSIGNMENT ? null : assigned
-    }
+  const assigned = assignedClaudeAccountPin(settings, location.workspaceId)
+  if (assigned) {
+    return assigned
   }
   return settings.claudeChatsKeepAccount
     ? {

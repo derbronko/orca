@@ -5,6 +5,7 @@ import {
   renderConversationNamePrompt,
   sanitizeGeneratedConversationName
 } from '../../../../shared/source-control/ai/generation/conversation-name-generation'
+import { claudeAccountPin } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-pin'
 import { chatNamingAgentTarget } from './structured-chat-naming-agent-launch'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import type { AgentLaunchProfileSettings } from '../../../../shared/agent-launch/choices/tui-agent-launch-defaults'
@@ -168,7 +169,10 @@ export function structuredChatNamingDeps(
         logger.warn(settings.error, log)
         return { error: settings.error }
       }
-      const target = useChatAgent
+      // A recipe's own Claude run would follow the selection, past a pinned chat's account.
+      const onChatAccount =
+        useChatAgent || (settings.params.agentId === 'claude' && claudeAccountPin(record) !== null)
+      const target = onChatAccount
         ? await chatNamingAgentTarget(
             record,
             workspace.path,
